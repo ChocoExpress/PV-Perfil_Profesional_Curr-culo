@@ -1,0 +1,4003 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sección Sobre Mí - ArchiFolio</title>
+    <!-- ASEGURADO: Google Material Icons se mantiene en inglés permanentemente con translate="no" -->
+    <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet" translate="no">
+    <!-- PDF Generation Libraries -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <style>
+        /* === Variables de Estilo Globales (Basadas en JSON PV_Perfil_Premium y Manifiesto Chocox) === */
+        :root {
+            /* Colores */
+            --bg-main: #1a1a1a;
+            --bg-component: #212121;
+            --bg-inset: #161616;
+            --text-primary: #e0e0e0;
+            --text-secondary: #9e9e9e;
+            --accent-color: #ffffff;
+            /* General accent from root JSON, BLANCO PURO para acentos principales */
+            --success-color: #6aab73;
+            --error-color: #c53939;
+            --border-color: #333;
+            /* De Element_14 para consistencia */
+
+            /* Sombras Base para Neumorfismo (Manifiesto Chocox) */
+            --shadow-dark-base: rgba(0, 0, 0, 0.4);
+            /* Base para sombra oscura, desde el componente padre */
+            --shadow-light-base: rgba(255, 255, 255, 0.05);
+            /* Base para luz especular, desde el componente padre */
+            --highlight-light: rgba(255, 255, 255, 0.1);
+            /* Brillo adicional para sombras complejas, desde el componente padre */
+
+            /* Transiciones (Manifiesto Chocox) */
+            --transition-speed: 0.3s;
+            --transition-timing: cubic-bezier(0.25, 0.8, 0.25, 1);
+
+            /* Sombras Complejas Reutilizables (derivadas del Manifiesto) */
+            --panel-complex-shadow:
+                6px 6px 14px var(--shadow-dark-base),
+                -6px -6px 14px var(--shadow-light-base),
+                inset 3px 3px 6px rgba(0, 0, 0, 0.3),
+                inset -3px -3px 6px var(--shadow-light-base);
+
+            /* Manifiesto del Neumorfismo Determinado (BOTONES): REGLA ÚNICA Y ESTRICTA */
+            --button-base-shadow:
+                3px 3px 6px rgba(0, 0, 0, 0.3),
+                -3px -3px 6px rgba(255, 255, 255, 0.1),
+                inset 2px 2px 4px rgba(0, 0, 0, 0.3),
+                inset -2px -2px 4px rgba(255, 255, 255, 0.05);
+            --button-hover-shadow:
+                3px 3px 6px rgba(0, 0, 0, 0.4),
+                -3px -3px 6px rgba(255, 255, 255, 0.2),
+                inset 3px 3px 6px rgba(0, 0, 0, 0.3),
+                inset -3px -3px 6px rgba(255, 255, 255, 0.1);
+            --button-active-shadow:
+                1px 1px 3px rgba(0, 0, 0, 0.5),
+                -1px -1px 3px rgba(255, 255, 255, 0.2),
+                inset 2px 2px 4px rgba(0, 0, 0, 0.5),
+                inset -2px -2px 4px rgba(255, 255, 255, 0.15);
+
+            /* Sombras para Inputs/Textarea (Deprimido) - Manifiesto Chocox */
+            --input-base-shadow:
+                inset 3px 3px 6px rgba(0, 0, 0, 0.5),
+                inset -3px -3px 6px var(--shadow-light-base);
+            --input-focus-shadow:
+                inset 4px 4px 8px rgba(0, 0, 0, 0.6),
+                inset -4px -4px 8px rgba(255, 255, 255, 0.15),
+                0 0 0 2px rgba(255, 255, 255, 0.1);
+            /* Soft glow para focus */
+            --input-error-shadow:
+                inset 3px 3px 6px rgba(0, 0, 0, 0.6),
+                inset -3px -3px 6px rgba(255, 255, 255, 0.1),
+                0 0 0 2px var(--error-color);
+            /* Soft glow para error */
+
+            /* Variables específicas para el componente "Sobre Mí" */
+            --timeline-vertical-spacing: 20px;
+            --timeline-icon-size: 50px;
+            --timeline-icon-radius: calc(var(--timeline-icon-size) / 2);
+            --timeline-section-padding-vertical: 20px;
+            /* NUEVA VARIABLE: Padding vertical para la sección de la línea de tiempo */
+            --chip-shadow-default:
+                3px 3px 8px var(--shadow-dark-base),
+                -3px -3px 8px var(--shadow-light-base),
+                inset 2px 2px 5px rgba(0, 0, 0, 0.3),
+                inset -2px -2px 5px rgba(255, 255, 255, 0.06);
+            --education-card-size: 240px;
+
+            /* Variables para el nuevo Panel de Descarga PDF */
+            --download-panel-max-width: 750px;
+            /* Aumentado para hacerlo más ancho */
+            --download-panel-padding: 20px 30px;
+            /* Padding ajustado para layout horizontal */
+            --download-icon-size: 52px;
+            /* Ligeramente más grande */
+            --download-title-font-size: 20px;
+            --download-subtitle-font-size: 14px;
+            --download-button-padding: 14px 25px;
+            --download-button-font-size: 16px;
+            --download-file-size-font-size: 12px;
+        }
+
+        /* --- ESTILOS BASE Y RESET GLOBAL --- */
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            /* Transición global fluida. Se ajusta donde se necesite un comportamiento diferente (ej. tooltips) */
+            transition: all var(--transition-speed) var(--transition-timing);
+        }
+
+        body {
+            font-family: 'Arial', sans-serif;
+            /* Tipografía del manifiesto */
+            background-color: var(--bg-main);
+            color: var(--text-primary);
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+            /* Changed to flex-start for better scrolling behavior on mobile */
+            min-height: 100vh;
+            padding: 40px 20px;
+            /* Espacio alrededor del componente */
+            overflow-x: hidden;
+            /* Previene scroll horizontal */
+        }
+
+        /* === Contenedor Principal 'Sobre Mí' (Neumórfico Flotante) === */
+        .about-me-container {
+            width: 100%;
+            max-width: 1000px;
+            /* Aumentado para "agrandar cada sección" */
+            background: var(--bg-main);
+            border-radius: 20px;
+            /* Bordes más suaves para sensación premium */
+            padding: 0;
+            /* padding se manejará en el header y content-grid */
+            box-shadow:
+                6px 6px 15px var(--shadow-dark-base),
+                -6px -6px 15px var(--shadow-light-base),
+                inset 3px 3px 6px var(--shadow-dark-base),
+                inset -3px -3px 6px var(--highlight-light);
+            opacity: 0;
+            /* Para la animación de fade-in */
+            transform: translateY(20px);
+            /* Para la animación de slide-up */
+            transition: opacity 0.8s ease-out, transform 0.8s ease-out;
+
+            display: flex;
+            flex-direction: column;
+            position: relative;
+            /* Necesario para posicionar el botón flotante y su barra contenedora */
+            overflow: hidden;
+            /* Oculta el contenido plegable cuando está en estado colapsado */
+        }
+
+        /* Animación de entrada */
+        .about-me-container.loaded {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* === Header de la sección "Sobre Mí" (AHORA ES UNA BARRA DE PESTAÑAS) === */
+        .about-me-header {
+            background: var(--bg-component);
+            /* Fondo para el header */
+            padding: 10px 40px;
+            /* Padding ajustado para la barra de pestañas */
+            border-top-left-radius: 20px;
+            border-top-right-radius: 20px;
+            border-bottom: 1px solid var(--border-color);
+            box-shadow:
+                inset 0 -2px 5px rgba(0, 0, 0, 0.2),
+                inset 0 2px 5px rgba(255, 255, 255, 0.02);
+            /* Sutil sombra interna */
+            display: flex;
+            justify-content: center;
+            /* Centrar las pestañas */
+            align-items: center;
+            width: 100%;
+            box-sizing: border-box;
+            min-height: 68px;
+            /* Altura mínima para la barra de pestañas */
+        }
+
+        /* Contenedor de las pestañas */
+        .tab-navigation {
+            display: flex;
+            gap: 15px;
+            /* Espacio entre las pestañas */
+            width: 100%;
+            justify-content: center;
+        }
+
+        /* Botón de Pestaña Individual (Neumórfico) - ESTILO ACTUALIZADO */
+        .tab-btn {
+            border: none;
+            background: var(--bg-main);
+            /* Fondo más oscuro para contraste */
+            color: var(--text-secondary);
+            cursor: pointer;
+            padding: 12px 20px;
+            /* Ajustado según la referencia */
+            border-radius: 12px;
+            /* Ajustado según la referencia */
+            font-size: 14px;
+            /* Ajustado según la referencia */
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            /* Ajustado según la referencia */
+            user-select: none;
+            /* Neumorfismo: Estado Base (Elevado) - Adaptado de la referencia */
+            box-shadow: var(--button-base-shadow);
+            transition: all var(--transition-speed) var(--transition-timing);
+            min-width: 180px;
+            /* Mantener un ancho mínimo para la estética de pestaña */
+            justify-content: center;
+            /* Centrar contenido del botón */
+        }
+
+        .tab-btn:hover {
+            transform: scale(1.05);
+            /* Ajustado según la referencia */
+            /* Neumorfismo: Estado Hover (Invitación) - Adaptado de la referencia */
+            box-shadow: var(--button-hover-shadow);
+            color: var(--text-primary);
+            /* Resaltar texto en hover */
+        }
+
+        .tab-btn.active {
+            transform: scale(0.95);
+            /* Ajustado según la referencia */
+            background: var(--bg-inset);
+            /* Fondo más oscuro para estado "presionado" */
+            /* Neumorfismo: Estado Active (Presión) - Adaptado de la referencia */
+            box-shadow: var(--button-active-shadow);
+            color: var(--accent-color);
+            /* Color de acento para texto activo */
+        }
+
+        .tab-btn .material-icons {
+            font-size: 20px;
+            /* Ajustado según la referencia */
+            color: var(--text-secondary);
+            /* Color secundario para iconos base */
+            transition: color var(--transition-speed) var(--transition-timing);
+        }
+
+        .tab-btn.active .material-icons {
+            color: var(--accent-color);
+            /* Color de acento para iconos activos */
+        }
+
+        /* Contenedor principal de los paneles de contenido de las pestañas */
+        .tab-content-wrapper {
+            width: 100%;
+            height: auto;
+            /* La altura se ajustará dinámicamente al contenido de la pestaña activa */
+            position: relative;
+            /* Para posicionar los tab-pane de forma absoluta si fuera necesario, aunque con display:flex es suficiente */
+        }
+
+        /* Panel de Contenido de Pestaña */
+        .tab-pane {
+            display: none;
+            /* Oculto por defecto */
+            flex-direction: column;
+            /* Organiza el contenido internamente */
+            opacity: 0;
+            transform: translateY(10px);
+            transition: opacity 0.4s ease-out, transform 0.4s ease-out;
+            /* Default padding for tab panes */
+            padding: 40px 60px;
+            /* Aplicado a ambos tab-panes para un contenedor consistente */
+            box-sizing: border-box;
+        }
+
+        .tab-pane.active {
+            display: flex;
+            /* Mostrar cuando está activo */
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* Specific padding for profile-tab, which has the collapsible content */
+        /* It removes the default padding from .tab-pane and applies its own nested structure */
+        #profile-tab.active {
+            padding: 0;
+        }
+
+        /* Las siguientes clases son ahora para el contenido DENTRO de la pestaña "Perfil Profesional" */
+        /* Contenedor para el contenido principal (Perfil, Filosofía, Habilidades) */
+        .initially-visible-content {
+            padding: 40px 60px 0px 60px;
+            /* Padding alrededor del contenido inicial, sin padding inferior */
+            display: flex;
+            flex-direction: column;
+            gap: 60px;
+            /* Espacio generoso entre secciones apiladas */
+            align-items: flex-start;
+            /* Alinea las secciones a la izquierda */
+            width: 100%;
+            /* Ocupa todo el ancho disponible del about-me-container */
+            box-sizing: border-box;
+            /* Incluir padding en el ancho */
+        }
+
+        /* === Sección de Perfil (Arriba) === */
+        .profile-section-wrapper {
+            /* Este contenedor asegura que la tarjeta del perfil esté centrada */
+            display: flex;
+            justify-content: center;
+            /* Centra la .profile-card horizontalmente */
+            width: 100%;
+            /* Asegura que ocupe todo el ancho del content-grid */
+        }
+
+        .profile-card {
+            /* La tarjeta del perfil en sí */
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            /* Centra los elementos internos (avatar, nombre, título) */
+            gap: 20px;
+            /* Espacio aumentado entre elementos del perfil */
+            padding: 30px;
+            /* Más padding para la sección del perfil */
+            background: var(--bg-component);
+            border-radius: 20px;
+            /* Bordes más redondeados */
+            box-shadow:
+                inset 3px 3px 7px var(--shadow-dark-base),
+                inset -3px -3px 7px var(--shadow-light-base);
+            max-width: 400px;
+            /* Limita el ancho de la tarjeta para que no se estire demasiado */
+            width: 100%;
+            /* Ocupa todo el ancho disponible dentro de su max-width */
+        }
+
+        .profile-avatar {
+            width: 180px;
+            /* Tamaño más grande para el avatar */
+            height: 180px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 3px solid var(--border-color);
+            /* Borde un poco más definido */
+            box-shadow:
+                inset 4px 4px 10px var(--shadow-dark-base),
+                inset -4px -4px 10px rgba(255, 255, 255, 0.1),
+                5px 5px 10px var(--shadow-dark-base),
+                -5px -5px 10px rgba(255, 255, 255, 0.08);
+            /* Neumorfismo ajustado al tamaño */
+        }
+
+        .profile-name {
+            font-size: 28px;
+            /* Aumentado */
+            font-weight: bold;
+            color: var(--text-primary);
+            margin-top: 15px;
+            /* Más espacio */
+            margin-bottom: 8px;
+            text-align: center;
+            /* Asegura que el nombre esté centrado */
+        }
+
+        .profile-title {
+            font-size: 16px;
+            /* Aumentado */
+            color: var(--text-secondary);
+            margin: 0;
+            text-align: center;
+            /* Centrado */
+        }
+
+        /* Estilo para las secciones generales (Experiencia, Filosofía, Habilidades, Herramientas, Educación) */
+        .experience-section,
+        .philosophy-section,
+        .innovation-section,
+        /* NUEVO: Estilo para la sección de innovación */
+        .skills-section,
+        .tools-section,
+        .education-section,
+        .download-profile-pdf-section {
+            /* Añadido el nuevo contenedor aquí */
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+            align-items: flex-start;
+            width: 100%;
+        }
+
+        .download-profile-pdf-section {
+            /* Ajuste específico para el espaciado del nuevo componente dentro del collapsible-content */
+            margin-top: 20px;
+            /* Espacio arriba del componente */
+            margin-bottom: 20px;
+            /* Espacio abajo del componente */
+        }
+
+        .section-title {
+            font-size: 28px;
+            font-weight: bold;
+            color: var(--text-primary);
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid var(--border-color);
+            width: 100%;
+            text-align: left;
+        }
+
+        .bio-text {
+            font-size: 17px;
+            line-height: 1.8;
+            color: var(--text-secondary);
+            margin: 0;
+            text-align: left;
+        }
+
+        .bio-text strong {
+            color: var(--text-primary);
+            font-weight: bold;
+        }
+
+        .bio-text em {
+            color: var(--text-primary);
+            font-style: italic;
+        }
+
+        /* === Chips de Habilidades y Herramientas === */
+        .skills-grid,
+        .tools-grid {
+            /* Unificar estilos para las rejillas de chips */
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+            justify-content: flex-start;
+            width: 100%;
+        }
+
+        .skill-chip,
+        .tool-chip {
+            /* Unificar estilo para chips individuales */
+            background: var(--bg-component);
+            padding: 14px 22px;
+            border-radius: 18px;
+            font-size: 14px;
+            color: var(--text-primary);
+            font-weight: 500;
+            user-select: none;
+            transition: all var(--transition-speed) var(--transition-timing);
+            box-shadow: var(--chip-shadow-default);
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            cursor: default;
+            /* No son interactivos en este contexto, solo visuales */
+        }
+
+        .skill-chip:hover,
+        .tool-chip:hover {
+            transform: scale(1.04);
+            box-shadow: var(--chip-shadow-default);
+            /* Sombra estática en hover */
+            color: var(--text-primary);
+        }
+
+        .skill-chip:active,
+        .tool-chip:active {
+            transform: scale(0.96);
+            box-shadow: var(--chip-shadow-default);
+            /* Sombra estática en active */
+        }
+
+        .skill-chip .material-icons,
+        .tool-chip .material-icons {
+            font-size: 20px;
+            color: var(--text-secondary);
+            transition: color var(--transition-speed) var(--transition-timing);
+        }
+
+        .skill-chip:hover .material-icons,
+        .tool-chip:hover .material-icons {
+            color: var(--text-primary);
+        }
+
+        /* === Contenedor para la información adicional plegable === */
+        .collapsible-content {
+            max-height: 0;
+            /* Inicialmente oculto */
+            overflow: hidden;
+            transition: max-height 0.7s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.4s ease-out 0.2s, padding 0.7s var(--transition-timing);
+            padding: 0 60px;
+            /* Padding horizontal siempre, vertical solo cuando expandido */
+            box-sizing: border-box;
+            display: flex;
+            flex-direction: column;
+            /* AJUSTADO: Reducir gap entre secciones del contenido plegable */
+            gap: 40px;
+            pointer-events: none;
+            /* Deshabilitar interacciones cuando está colapsado */
+            opacity: 0;
+            /* Ocultar el contenido con opacidad */
+        }
+
+        .about-me-container.expanded .collapsible-content {
+            /* AJUSTADO: Se ha cambiado el padding-bottom de 0px a 20px */
+            padding: 40px 60px 20px 60px;
+            /* max-height se gestionará con JS para una expansión precisa */
+            pointer-events: auto;
+            /* Habilitar interacciones cuando está expandido */
+            opacity: 1;
+            /* Mostrar el contenido con opacidad */
+            transition-delay: 0s;
+            /* Eliminar delay en la transición cuando se expande */
+        }
+
+        /* === Barra inferior contenedora del botón flotante === */
+        .more-info-bar-container {
+            position: sticky;
+            /* Sticky para que flote al hacer scroll si el contenido es largo */
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            display: flex;
+            justify-content: flex-end;
+            /* Alinear el botón a la derecha */
+            padding: 20px 40px;
+            /* Padding interno, consistente con el about-me-header */
+            background: var(--bg-main);
+            border-top: 1px solid var(--border-color);
+            /* Línea divisoria sutil */
+            border-bottom-left-radius: 20px;
+            /* Coincide con el contenedor principal */
+            border-bottom-right-radius: 20px;
+            /* Coincide con el contenedor principal */
+            box-shadow:
+                inset 0 2px 5px rgba(0, 0, 0, 0.2),
+                inset 0 -2px 5px rgba(255, 255, 255, 0.02);
+            /* Sutil sombra para dar relieve a la barra */
+            z-index: 10;
+            box-sizing: border-box;
+            /* Incluir padding en el ancho */
+            margin-top: auto;
+            /* Empujar al fondo del about-me-container */
+        }
+
+        /* === Botón flotante de "Más Información" (Rediseñado como pastilla) === */
+        .more-info-button {
+            display: inline-flex;
+            /* Para que el texto y el icono estén en línea */
+            align-items: center;
+            gap: 8px;
+            /* Espacio entre icono y texto */
+            padding: 12px 25px;
+            /* Padding para forma de pastilla */
+            border-radius: 30px;
+            /* Mayor redondez para forma de pastilla */
+            background: var(--bg-component);
+            /* Fondo del componente */
+            border: none;
+            color: var(--text-primary);
+            font-size: 16px;
+            /* Tamaño de fuente para el texto del botón */
+            font-weight: 600;
+            /* Texto en negrita para destacar */
+            cursor: pointer;
+            user-select: none;
+            box-shadow: var(--button-base-shadow);
+            /* Sombra neumórfica estándar */
+            transition: all var(--transition-speed) var(--transition-timing);
+            min-width: 160px;
+            /* Ancho mínimo para el botón */
+            justify-content: center;
+            /* Centrar contenido dentro del botón */
+        }
+
+        .more-info-button:hover {
+            transform: translateY(-3px) scale(1.02);
+            /* Efecto flotante al pasar el cursor más pronunciado */
+            box-shadow: var(--button-hover-shadow);
+            /* Sombra de hover más profunda */
+        }
+
+        .more-info-button:active {
+            transform: scale(0.97);
+            /* Efecto de presión más suave */
+            box-shadow: var(--button-active-shadow);
+            /* Sombra de presión */
+            background: var(--bg-inset);
+            /* Un poco más oscuro al presionar */
+            color: var(--accent-color);
+            /* El texto puede cambiar ligeramente al presionar */
+        }
+
+        .more-info-button .material-icons {
+            font-size: 24px;
+            /* Tamaño del icono */
+            transition: transform var(--transition-speed) var(--transition-timing);
+        }
+
+        .more-info-button.expanded .material-icons {
+            transform: rotate(180deg);
+            /* Icono gira cuando se expande */
+        }
+
+        /* === Secciones de Trayectoria Profesional (Estilo Timeline MEJORADO) === */
+        .timeline-section {
+            display: flex;
+            flex-direction: column;
+            gap: var(--timeline-vertical-spacing);
+            /* Espacio entre los ítems de la línea de tiempo */
+            width: 100%;
+            /* Ajustado: Utiliza la nueva variable para un padding vertical consistente */
+            padding-top: var(--timeline-section-padding-vertical);
+            padding-bottom: var(--timeline-section-padding-vertical);
+            position: relative;
+            /* CRUCIAL: Contenedor para la nueva línea vertical principal */
+        }
+
+        /* NUEVO: Línea vertical continua para toda la sección de la línea de tiempo, ajustada con precisión */
+        .timeline-section::before {
+            content: '';
+            position: absolute;
+            left: calc(var(--timeline-icon-radius) - 1px);
+            /* Centra la línea de 2px horizontalmente */
+
+            /* Inicia la línea en el centro vertical del radio del PRIMER icono */
+            top: calc(var(--timeline-section-padding-vertical) + var(--timeline-icon-radius));
+
+            /* LA MICRO-OPTIMIZACIÓN CLAVE: Resta 2px adicionales para evitar el desbordamiento visual */
+            height: calc(100% - (2 * var(--timeline-section-padding-vertical)) - var(--timeline-icon-size) - 2px);
+
+            width: 2px;
+            background: var(--border-color);
+            z-index: 0;
+            /* Asegura que la línea esté detrás de los iconos */
+        }
+
+        .timeline-item {
+            display: flex;
+            align-items: center;
+            /* Centra verticalmente el contenido de la tarjeta con el icono */
+            position: relative;
+            /* Contexto de posicionamiento para el timeline-icon-wrapper */
+            padding-left: calc(var(--timeline-icon-size) + 30px);
+            /* Espacio para icono + margen aumentado */
+            /* Se eliminan los paddings o márgenes individuales de los ítems si el gap del padre los gestiona */
+        }
+
+        /* El wrapper para el icono, posicionado sobre la línea */
+        .timeline-icon-wrapper {
+            position: absolute;
+            left: 0;
+            top: 50%;
+            /* Centra el wrapper del icono verticalmente dentro del timeline-item */
+            transform: translateY(-50%);
+            /* Ajusta la posición para que el centro del icono coincida con el 50% del timeline-item */
+            width: var(--timeline-icon-size);
+            height: var(--timeline-icon-size);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 2;
+            /* CRUCIAL: Asegura que el icono esté por encima de la línea principal (z-index: 0) */
+            background: var(--bg-main);
+            /* CRUCIAL: Este fondo ocultará la línea vertical principal por detrás del icono */
+            border-radius: 50%;
+            box-shadow: var(--button-base-shadow);
+            /* Sombra neumórfica estándar */
+            transition: all var(--transition-speed) var(--transition-timing);
+            cursor: default;
+            /* Elemento visual, no un botón interactivo */
+        }
+
+        .timeline-icon {
+            /* El elemento del icono real */
+            width: var(--timeline-icon-size);
+            height: var(--timeline-icon-size);
+            border-radius: 50%;
+            background: var(--bg-component);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: var(--button-base-shadow);
+            /* Sombra neumórfica estándar */
+            color: var(--accent-color);
+            font-size: calc(var(--timeline-icon-size) * 0.48);
+            /* Tamaño del icono proporcional al contenedor */
+            transition: all var(--transition-speed) var(--transition-timing);
+            cursor: default;
+            /* Elemento visual, no un botón interactivo */
+        }
+
+        .timeline-icon:hover {
+            transform: translateY(-2px);
+            /* Ligero levantamiento al pasar el cursor */
+            box-shadow: var(--button-hover-shadow);
+        }
+
+        .timeline-icon:active {
+            transform: scale(0.95);
+            /* Efecto de presión al activar */
+            box-shadow: var(--button-active-shadow);
+        }
+
+        .timeline-content {
+            /* La tarjeta de descripción */
+            flex-grow: 1;
+            background: var(--bg-component);
+            border-radius: 15px;
+            padding: 18px 25px;
+            box-shadow: inset 3px 3px 8px var(--shadow-dark-base), inset -3px -3px 8px var(--shadow-light-base);
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            /* Eliminado justify-content: center para que el contenido se alinee al inicio */
+        }
+
+        .timeline-title {
+            font-size: 20px;
+            font-weight: 600;
+            /* Un poco más de peso */
+            color: var(--text-primary);
+            margin: 0;
+            line-height: 1.3;
+        }
+
+        .timeline-date {
+            font-size: 14px;
+            color: var(--text-secondary);
+            margin: 0;
+            line-height: 1.3;
+        }
+
+        /* === Grid para las tarjetas de Educación y Formación === */
+        .education-cards-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(var(--education-card-size), 1fr));
+            gap: 20px;
+            justify-content: flex-start;
+            width: 100%;
+            align-items: stretch;
+            /* Asegura que las tarjetas se estiren a la misma altura en cada fila */
+        }
+
+        /* Estilo base para cada tarjeta de educación (altura dinámica) */
+        .education-card {
+            background: var(--bg-component);
+            border-radius: 15px;
+            padding: 18px;
+            text-align: left;
+            position: relative;
+            box-shadow:
+                4px 4px 8px var(--shadow-dark-base),
+                -4px -4px 8px var(--shadow-light-base),
+                inset 2px 2px 4px rgba(0, 0, 0, 0.3),
+                inset -2px -2px 4px rgba(255, 255, 255, 0.05);
+            /* Sombra compleja */
+            transition: all var(--transition-speed) var(--transition-timing);
+            opacity: 0;
+            transform: translateY(20px);
+            cursor: default;
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-start;
+            /* Alinea el contenido al principio de la tarjeta */
+
+            width: 100%;
+            height: auto;
+            /* La altura se ajusta al contenido */
+            min-height: var(--education-card-size);
+            /* Mantiene una altura mínima para la proporción */
+            box-sizing: border-box;
+        }
+
+        /* Efecto hover para las tarjetas */
+        .education-card:hover {
+            transform: translateY(-5px) scale(1.02);
+            box-shadow: var(--button-hover-shadow);
+            /* Reuso de sombra hover de botón */
+        }
+
+        /* Contenido interno de la tarjeta (optimizado para el tamaño dinámico) */
+        .education-card .card-header {
+            display: flex;
+            align-items: flex-start;
+            gap: 10px;
+            margin-bottom: 10px;
+            flex-shrink: 0;
+        }
+
+        .education-card .card-icon {
+            font-size: 32px;
+            color: var(--text-primary);
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.5), -2px -2px 4px rgba(255, 255, 255, 0.05);
+            flex-shrink: 0;
+        }
+
+        .education-card .card-institution {
+            font-size: 15px;
+            font-weight: bold;
+            color: var(--text-primary);
+            margin: 0;
+            line-height: 1.2;
+            /* Eliminadas las propiedades de truncamiento */
+        }
+
+        .education-card .card-degree {
+            font-size: 14px;
+            color: var(--text-secondary);
+            margin: 0;
+            font-weight: 500;
+            padding-bottom: 8px;
+            border-bottom: 1px solid var(--border-color);
+            margin-bottom: 10px;
+            flex-grow: 1;
+            /* Permitir que ocupe espacio si hay más texto */
+            /* Eliminadas las propiedades de truncamiento */
+        }
+
+        .education-card .card-dates {
+            font-size: 12px;
+            color: var(--text-secondary);
+            margin-bottom: 6px;
+            white-space: normal;
+            /* Permite que la fecha se envuelva si es muy larga */
+            /* Eliminadas las propiedades de truncamiento */
+            flex-shrink: 0;
+        }
+
+        .education-card .card-honors {
+            font-size: 11px;
+            color: var(--text-secondary);
+            font-style: italic;
+            line-height: 1.3;
+            /* Eliminadas las propiedades de truncamiento */
+            flex-shrink: 0;
+        }
+
+        /* Animación de entrada para las tarjetas */
+        @keyframes fadeInSlideUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .education-card.animate-in {
+            animation: fadeInSlideUp 0.6s ease-out forwards;
+        }
+
+        /* --- CONTACT COMPONENT SPECIFIC STYLES --- */
+        /* --- ESTILOS BASE Y RESET GLOBAL (ya gestionado por el body y *) --- */
+
+        /* --- CONTENEDOR DE PANELES IZQUIERDO Y DERECHO --- */
+        .panels-wrapper {
+            display: flex;
+            flex-grow: 1;
+            /* Inherits padding from .tab-pane */
+        }
+
+        /* Animaciones para los paneles izquierdo y derecho (Desktop) */
+        /* Estas animaciones de .profile-panel y .contact-form-panel solo se aplican en la pestaña de contacto */
+        #contact-tab .profile-panel,
+        #contact-tab .contact-form-panel {
+            opacity: 0;
+            /* Estado inicial oculto para la animación */
+        }
+
+        #contact-tab .profile-panel {
+            transform: translateX(-50px);
+            /* Posición inicial fuera de vista a la izquierda */
+            animation: panel-slide-in-left 0.7s var(--transition-timing) 0.4s forwards;
+            /* Duración, timing, delay */
+        }
+
+        #contact-tab .contact-form-panel {
+            transform: translateX(50px);
+            /* Posición inicial fuera de vista a la derecha */
+            animation: panel-slide-in-right 0.7s var(--transition-timing) 0.6s forwards;
+            /* Duración, timing, delay escalonado */
+        }
+
+        @keyframes panel-slide-in-left {
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        @keyframes panel-slide-in-right {
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        /* Animación para paneles en móvil (desde abajo) */
+        @keyframes panel-slide-in-up-mobile {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* --- PANEL IZQUIERDO: PERFIL PROFESIONAL (Superficie Elevada Neumórfica) --- */
+        .profile-panel {
+            /* Estilo para el panel de perfil DENTRO del CONTACT-TAB */
+            flex: 0 0 35%;
+            /* AJUSTADO: Se le da más espacio al perfil */
+            background: var(--bg-component);
+            padding: 40px;
+            border-right: 1px solid var(--border-color);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 30px;
+            text-align: center;
+        }
+
+        /* Sub-sección Superior: Identidad Visual */
+        .profile-identity {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .profile-panel .profile-avatar {
+            /* Specificity for contact profile panel */
+            width: 150px;
+            height: 150px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 3px solid var(--border-color);
+            box-shadow: var(--button-base-shadow);
+        }
+
+        .profile-panel .profile-name {
+            /* Specificity for contact profile panel */
+            font-size: 28px;
+            font-weight: 900;
+            color: var(--accent-color);
+            margin-top: 10px;
+        }
+
+        .profile-panel .profile-credential {
+            /* Specificity for contact profile panel */
+            font-size: 16px;
+            color: var(--text-primary);
+            font-weight: 500;
+        }
+
+        .profile-location {
+            font-size: 14px;
+            color: var(--text-secondary);
+            margin-top: 5px;
+            display: flex;
+            /* Para alinear el icono con el texto */
+            align-items: center;
+            /* Centrar verticalmente ambos */
+            gap: 5px;
+        }
+
+        /* AJUSTE PARA EL ICONO DE UBICACIÓN DENTRO DE PROFILE-LOCATION */
+        .profile-location .material-icons {
+            font-size: 16px;
+            /* Icono ligeramente más grande que el texto para equilibrio visual */
+            line-height: 1;
+            /* Asegura que el cuadro del icono no afecte la altura de la línea */
+            color: var(--text-secondary);
+            /* Color consistente con el texto secundario */
+        }
+
+        /* Sub-sección Inferior: Red de Contacto */
+        .contact-network {
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+            align-items: flex-start;
+            gap: 15px;
+        }
+
+        .contact-network-title {
+            font-size: 20px;
+            font-weight: bold;
+            color: var(--text-primary);
+            padding-bottom: 10px;
+            border-bottom: 1px solid var(--border-color);
+            width: 100%;
+            text-align: left;
+            margin-bottom: 5px;
+        }
+
+        .contact-link-item {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            text-decoration: none;
+            color: var(--text-secondary);
+            font-size: 15px;
+            font-weight: 500;
+            width: 100%;
+            text-align: left;
+            position: relative;
+        }
+
+        .contact-link-item:hover {
+            color: var(--accent-color);
+            /* Cambia el color del texto del enlace */
+        }
+
+        /* Contenedor de iconos sociales (horizontal) */
+        .social-icons-row {
+            display: flex;
+            gap: 10px;
+            /* Espacio entre iconos sociales */
+            justify-content: flex-start;
+            /* Alineación a la izquierda para desktop */
+            width: 100%;
+            flex-wrap: wrap;
+            /* Permite que los iconos se envuelvan */
+        }
+
+        /* Icon Wrapper (Actúa como botón, sigue el Manifiesto de Botones Determinado) */
+        .contact-icon-wrapper {
+            width: 45px;
+            height: 45px;
+            border-radius: 12px;
+            background: var(--bg-component);
+            box-shadow: var(--button-base-shadow);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            color: var(--text-secondary);
+            font-size: 24px;
+            cursor: pointer;
+            transition: all var(--transition-speed) var(--transition-timing);
+        }
+
+        .contact-icon-wrapper:hover {
+            box-shadow: var(--button-hover-shadow);
+            transform: scale(1.05);
+            color: var(--accent-color);
+        }
+
+        .contact-icon-wrapper:active {
+            box-shadow: var(--button-active-shadow);
+            transform: scale(0.95);
+            background: var(--bg-inset);
+            color: var(--text-primary);
+            transition-duration: 0.1s;
+        }
+
+        /* Tooltip para iconos (integración neumórfica refinada) */
+        .contact-icon-wrapper .tooltip {
+            visibility: hidden;
+            opacity: 0;
+            background: var(--bg-component);
+            color: var(--text-primary);
+            text-align: center;
+            border-radius: 8px;
+            padding: 8px 12px;
+            position: absolute;
+            z-index: 100;
+            bottom: calc(100% + 15px);
+            /* Ajustado: Mejor espaciado vertical */
+            left: 50%;
+            transform: translateX(-50%) translateY(0px);
+            box-shadow: var(--button-base-shadow);
+            /* Sombra base neumórfica para el tooltip */
+            white-space: nowrap;
+            font-size: 12px;
+            pointer-events: none;
+            transition: opacity 0.3s ease, transform 0.3s ease;
+        }
+
+        .contact-icon-wrapper:hover .tooltip {
+            visibility: visible;
+            opacity: 1;
+            transform: translateX(-50%) translateY(-5px);
+            /* Pequeña elevación al aparecer */
+            transition-delay: 0s;
+        }
+
+        .contact-icon-wrapper .tooltip::after {
+            content: "";
+            position: absolute;
+            top: 100%;
+            left: 50%;
+            margin-left: -5px;
+            border-width: 5px;
+            border-style: solid;
+            border-color: var(--bg-component) transparent transparent transparent;
+        }
+
+        /* --- PANEL DERECHO: CONTENEDOR FLEX PARA CENTRAR EL FORMULARIO (Canvas para la Caja de Compromiso) --- */
+        .contact-form-panel {
+            flex: 0 0 65%;
+            /* AJUSTADO: Se le da el espacio restante */
+            background: var(--bg-main);
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            /* Centrar verticalmente el formulario */
+            align-items: center;
+            /* Centrar horizontalmente el formulario */
+        }
+
+        /* --- NUEVO CONTENEDOR: CAJA DE COMPROMISO NEUMÓRFICA PARA EL FORMULARIO --- */
+        .contact-form-inner-wrapper {
+            width: 100%;
+            max-width: 480px;
+            /* Proporciones más pequeñas para el formulario, más compacto y premium */
+            background: var(--bg-component);
+            border-radius: 16px;
+            padding: 30px;
+            /* Padding general ajustado para una mejor proporción */
+            box-shadow: var(--panel-complex-shadow);
+            display: flex;
+            flex-direction: column;
+            gap: 18px;
+            /* AJUSTADO: Espacio entre elementos del formulario reducido de 20px a 18px */
+            text-align: center;
+        }
+
+        .form-header h2 {
+            font-size: 26px;
+            font-weight: bold;
+            color: var(--text-primary);
+            /* Título principal del formulario en text-primary */
+            margin-bottom: 0;
+            /* Controlado por el gap del contact-form-inner-wrapper */
+            padding-bottom: 15px;
+            border-bottom: 1px solid var(--border-color);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            justify-content: center;
+        }
+
+        .form-header h2 .material-icons {
+            font-size: 30px;
+            color: var(--accent-color);
+            /* Icono del formulario en accent-color (blanco) */
+        }
+
+        /* CONTENEDOR DE FORMULARIO - Ahora es un flex container para controlar mejor el gap entre sus hijos */
+        #contact-form-actual {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+            /* AJUSTADO: Entre form-groups y el botón de submit */
+            margin-bottom: 0;
+            /* Asegurarse de que no tenga un margin-bottom */
+        }
+
+        .form-group {
+            margin-bottom: 0;
+            /* Ya no es necesario, el gap del formulario padre lo gestiona */
+            text-align: left;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            /* Mantiene el espacio del label al input */
+            font-size: 14px;
+            color: var(--text-secondary);
+            font-weight: bold;
+        }
+
+        /* Estilo Neumórfico para Inputs y Textarea (Deprimido) */
+        .neumorphic-input,
+        .neumorphic-textarea {
+            width: 100%;
+            padding: 15px 20px;
+            /* Padding generoso para un look premium */
+            background: var(--bg-inset);
+            border: none;
+            border-radius: 12px;
+            color: var(--text-primary);
+            font-size: 16px;
+            outline: none;
+            box-shadow: var(--input-base-shadow);
+            transition: var(--transition-speed) var(--transition-timing);
+        }
+
+        .neumorphic-input::placeholder,
+        .neumorphic-textarea::placeholder {
+            color: var(--text-secondary);
+            opacity: 1;
+        }
+
+        .neumorphic-input:hover,
+        .neumorphic-textarea:hover {
+            box-shadow: inset 4px 4px 8px rgba(0, 0, 0, 0.55),
+                inset -4px -4px 8px rgba(255, 255, 255, 0.07);
+        }
+
+        .neumorphic-input:focus,
+        .neumorphic-textarea:focus {
+            box-shadow: var(--input-focus-shadow);
+            transform: scale(1);
+        }
+
+        .neumorphic-input.error,
+        .neumorphic-textarea.error {
+            box-shadow: var(--input-error-shadow);
+        }
+
+        .neumorphic-textarea {
+            min-height: 150px;
+            resize: vertical;
+        }
+
+        /* Botón de Envío (Neumórfico Levantado - Manifiesto Determinado) */
+        .submit-button {
+            width: 100%;
+            padding: 18px 30px;
+            font-size: 18px;
+            font-weight: bold;
+            border: none;
+            border-radius: 12px;
+            background: var(--bg-component);
+            color: var(--text-primary);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            box-shadow: var(--button-base-shadow);
+            transition: all var(--transition-speed) var(--transition-timing);
+            margin-top: 0;
+            /* Controlado por el gap del formulario padre */
+        }
+
+        .submit-button:hover:not(:disabled) {
+            transform: scale(1.02);
+            box-shadow: var(--button-hover-shadow);
+            color: var(--accent-color);
+        }
+
+        .submit-button:active:not(:disabled) {
+            transform: scale(0.98);
+            box-shadow: var(--button-active-shadow);
+            background: var(--bg-inset);
+            color: var(--text-primary);
+        }
+
+        .submit-button:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: var(--button-base-shadow);
+            color: var(--text-secondary);
+        }
+
+        /* Feedback de Mensajes (Éxito/Error - Neumórfico Sutilmente Elevado) */
+        .feedback-message {
+            margin-top: 10px;
+            /* AJUSTADO: Separación del botón de envío al mensaje de feedback */
+            padding: 12px 18px;
+            /* Padding ajustado para ser más compacto y proporcionado */
+            border-radius: 10px;
+            font-size: 13px;
+            /* Tamaño de fuente ligeramente reducido para feedback */
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            /* Espacio ajustado entre icono y texto */
+            text-align: left;
+            opacity: 0;
+            visibility: hidden;
+            transform: translateY(10px);
+            transition: opacity 0.4s ease, transform 0.4s ease, visibility 0s 0.4s;
+            box-shadow: 2px 2px 5px rgba(0, 0, 0, 0.3), -2px -2px 5px rgba(255, 255, 255, 0.08), inset 1px 1px 2px rgba(0, 0, 0, 0.2), inset -1px -1px 2px rgba(255, 255, 255, 0.03);
+        }
+
+        .feedback-message.visible {
+            opacity: 1;
+            visibility: visible;
+            transform: translateY(0);
+            transition-delay: 0s;
+        }
+
+        .feedback-message.success {
+            background-color: rgba(106, 171, 115, 0.15);
+            color: var(--success-color);
+            border: 1px solid var(--success-color);
+        }
+
+        .feedback-message.error {
+            background-color: rgba(197, 57, 57, 0.15);
+            color: var(--error-color);
+            border: 1px solid var(--error-color);
+        }
+
+        .feedback-message .material-icons {
+            font-size: 18px;
+            /* Tamaño de icono ajustado para feedback */
+        }
+
+        /* Spinner de Carga (cohesión neumórfica) */
+        .spinner {
+            border: 4px solid var(--bg-component);
+            border-top: 4px solid var(--accent-color);
+            border-radius: 50%;
+            width: 20px;
+            height: 20px;
+            animation: spin 1s linear infinite;
+            margin-left: 10px;
+            display: none;
+        }
+
+        @keyframes spin {
+            0% {
+                transform: rotate(0deg);
+            }
+
+            100% {
+                transform: rotate(360deg);
+            }
+        }
+
+        /* === Componente de Descarga de Perfil PDF (REDISEÑADO) === */
+        .download-profile-pdf-section {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+            align-items: flex-start;
+            width: 100%;
+        }
+
+        .download-panel-container {
+            width: 100%;
+            max-width: var(--download-panel-max-width);
+            /* Más ancho para un look alargado */
+            background: var(--bg-component);
+            border-radius: 16px;
+            padding: var(--download-panel-padding);
+            box-shadow: var(--panel-complex-shadow);
+            display: flex;
+            flex-direction: row;
+            /* Layout horizontal */
+            align-items: center;
+            justify-content: space-between;
+            gap: 25px;
+            /* Espacio entre elementos, ej. separador */
+            margin: 0 auto;
+        }
+
+        /* Lado izquierdo: Información del archivo */
+        .download-panel-container .panel-info {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            flex-grow: 1;
+            /* Ocupa el espacio disponible */
+        }
+
+        .download-panel-container .panel-icon {
+            font-size: var(--download-icon-size);
+            /* Ícono prominente */
+            color: var(--accent-color);
+            text-shadow: 2px 2px 5px rgba(0, 0, 0, 0.4);
+            flex-shrink: 0;
+        }
+
+        .download-panel-container .panel-text-content {
+            display: flex;
+            flex-direction: column;
+            text-align: left;
+            gap: 4px;
+        }
+
+        .download-panel-container .panel-title {
+            font-size: var(--download-title-font-size);
+            font-weight: bold;
+            color: var(--text-primary);
+            margin: 0;
+            line-height: 1.2;
+        }
+
+        .download-panel-container .panel-subtitle {
+            font-size: var(--download-subtitle-font-size);
+            color: var(--text-secondary);
+            margin: 0;
+            line-height: 1.4;
+        }
+
+        /* Separador vertical */
+        .download-panel-container .panel-separator {
+            width: 1.5px;
+            height: 60px;
+            background: var(--border-color);
+            border-radius: 1px;
+            flex-shrink: 0;
+        }
+
+        /* Lado derecho: Botón y tamaño de archivo */
+        .download-panel-container .panel-actions {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 8px;
+            flex-shrink: 0;
+        }
+
+        /* --- Botón de Descarga Neumórfico --- */
+        .neumorphic-download-button {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            padding: var(--download-button-padding);
+            font-size: var(--download-button-font-size);
+            font-weight: bold;
+            text-decoration: none;
+            border: none;
+            border-radius: 12px;
+            background: var(--bg-main);
+            color: var(--text-primary);
+            cursor: pointer;
+            user-select: none;
+            box-shadow: var(--button-base-shadow);
+        }
+
+        .neumorphic-download-button:hover:not(.loading) {
+            transform: scale(1.05);
+            box-shadow: var(--button-hover-shadow);
+            color: var(--accent-color);
+        }
+
+        .neumorphic-download-button:active:not(.loading) {
+            transform: scale(0.95);
+            box-shadow: var(--button-active-shadow);
+            background: var(--bg-inset);
+            color: var(--text-primary);
+        }
+
+        .neumorphic-download-button.loading {
+            transform: scale(1);
+            box-shadow: inset 2px 2px 5px rgba(0, 0, 0, 0.5), inset -2px -2px 5px rgba(255, 255, 255, 0.1);
+            background: var(--bg-inset);
+            color: var(--text-secondary);
+            cursor: not-allowed;
+            pointer-events: none;
+        }
+
+        .neumorphic-download-button.loading .material-icons,
+        .neumorphic-download-button.loading .button-text {
+            display: none;
+        }
+
+        .neumorphic-download-button.loading .neumorphic-spinner {
+            display: block;
+        }
+
+
+        .neumorphic-download-button .material-icons {
+            font-size: 24px;
+        }
+
+        .file-size-info {
+            font-size: var(--download-file-size-font-size);
+            color: var(--text-secondary);
+        }
+
+        /* SPINNER NEUMÓRFICO */
+        .neumorphic-spinner {
+            width: 24px;
+            height: 24px;
+            border: 3px solid var(--bg-inset);
+            border-top: 3px solid var(--accent-color);
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+            display: none;
+            margin: 0;
+            flex-shrink: 0;
+        }
+
+        @keyframes spin {
+            0% {
+                transform: rotate(0deg);
+            }
+
+            100% {
+                transform: rotate(360deg);
+            }
+        }
+
+
+        /* --- RESPONSIVE DESIGN (OPTIMIZACIÓN DE PROPORCIONES Y TACTILIDAD) --- */
+        /* --- Breakpoint para Tablets y Laptops Pequeñas (max-width: 1024px) --- */
+        @media (max-width: 1024px) {
+            body {
+                padding: 30px 15px;
+            }
+
+            .about-me-container {
+                max-width: 900px;
+            }
+
+            .tab-pane {
+                padding: 30px;
+            }
+
+            #profile-tab.active {
+                padding: 0;
+            }
+
+            .initially-visible-content,
+            .about-me-container.expanded .collapsible-content {
+                padding-left: 30px;
+                padding-right: 30px;
+            }
+
+            .collapsible-content {
+                padding-left: 30px;
+                padding-right: 30px;
+            }
+
+            /* Ajustes para la pestaña de Contacto */
+            .panels-wrapper {
+                flex-direction: column;
+                /* Apila los paneles verticalmente para 1024px */
+            }
+
+            .profile-panel {
+                width: 100%;
+                /* Ocupa todo el ancho */
+                border-right: none;
+                /* Elimina el borde vertical */
+                border-bottom: 1px solid var(--border-color);
+                /* Añade un borde inferior para separación */
+                padding: 30px;
+                gap: 25px;
+                border-radius: 0;
+                /* No rounded corners when stacked, matches header/footer */
+                animation: panel-slide-in-up-mobile 0.7s var(--transition-timing) 0.4s forwards !important;
+                /* Animación de entrada para móvil */
+            }
+
+            .contact-form-panel {
+                width: 100%;
+                padding: 20px;
+                animation: panel-slide-in-up-mobile 0.7s var(--transition-timing) 0.6s forwards !important;
+                /* Animación de entrada para móvil */
+            }
+
+            .profile-panel .profile-avatar {
+                width: 140px;
+                height: 140px;
+            }
+
+            .profile-panel .profile-name {
+                font-size: 26px;
+            }
+
+            .profile-panel .profile-credential {
+                font-size: 15px;
+            }
+
+            .profile-location {
+                font-size: 13px;
+            }
+
+            .profile-location .material-icons {
+                font-size: 15px;
+            }
+
+            .contact-network {
+                align-items: center;
+            }
+
+            .contact-network-title {
+                font-size: 18px;
+                text-align: center;
+            }
+
+            .contact-link-item {
+                justify-content: center;
+            }
+
+            .social-icons-row {
+                justify-content: center;
+            }
+
+            .contact-icon-wrapper {
+                width: 40px;
+                height: 40px;
+                font-size: 22px;
+                border-radius: 10px;
+            }
+
+            .contact-icon-wrapper:hover .tooltip {
+                bottom: 110%;
+            }
+
+            .contact-form-inner-wrapper {
+                max-width: 500px;
+                /* Mantener un max-width para el formulario */
+                padding: 25px;
+                gap: 16px;
+            }
+
+            .form-header h2 {
+                font-size: 24px;
+                margin-bottom: 12px;
+                gap: 8px;
+            }
+
+            .form-header h2 .material-icons {
+                font-size: 28px;
+            }
+
+            #contact-form-actual {
+                gap: 14px;
+            }
+
+            .neumorphic-input,
+            .neumorphic-textarea {
+                padding: 14px 18px;
+                font-size: 15px;
+            }
+
+            .neumorphic-textarea {
+                min-height: 120px;
+            }
+
+            .submit-button {
+                padding: 16px 25px;
+                font-size: 16px;
+            }
+
+            .feedback-message {
+                font-size: 13px;
+                gap: 8px;
+                padding: 12px 18px;
+                margin-top: 10px;
+            }
+        }
+
+        /* --- Breakpoint para Móviles (max-width: 768px) --- */
+        @media (max-width: 768px) {
+            body {
+                padding: 20px 10px;
+                align-items: flex-start;
+            }
+
+            .about-me-container {
+                border-radius: 12px;
+                margin-top: 0;
+            }
+
+            .about-me-header {
+                padding: 15px 20px;
+                border-radius: 12px 12px 0 0;
+                min-height: auto;
+            }
+
+            .tab-navigation {
+                gap: 10px;
+                flex-wrap: wrap;
+                justify-content: center;
+            }
+
+            .tab-btn {
+                padding: 10px 18px;
+                font-size: 14px;
+                min-width: unset;
+                flex: 1 1 150px;
+                /* Permite que los botones crezcan o se encojan pero con un mínimo */
+            }
+
+            .tab-btn .material-icons {
+                font-size: 20px;
+            }
+
+            .tab-pane {
+                padding: 30px 20px;
+            }
+
+            #profile-tab.active {
+                padding: 0;
+            }
+
+            .initially-visible-content {
+                padding: 30px 20px 0px 20px;
+                gap: 40px;
+            }
+
+            .profile-card {
+                max-width: 340px;
+                padding: 25px;
+                gap: 15px;
+            }
+
+            .profile-avatar {
+                width: 140px;
+                height: 140px;
+            }
+
+            .profile-name {
+                font-size: 24px;
+            }
+
+            .profile-title {
+                font-size: 14px;
+            }
+
+            .section-title {
+                font-size: 22px;
+                margin-bottom: 15px;
+                padding-bottom: 12px;
+            }
+
+            .bio-text {
+                font-size: 16px;
+                line-height: 1.7;
+            }
+
+            .skills-grid,
+            .tools-grid {
+                justify-content: center;
+                gap: 10px;
+            }
+
+            .skill-chip,
+            .tool-chip {
+                padding: 12px 18px;
+                font-size: 13px;
+                border-radius: 16px;
+            }
+
+            .collapsible-content {
+                padding: 0 20px;
+                gap: 30px;
+            }
+
+            .about-me-container.expanded .collapsible-content {
+                padding: 30px 20px 20px 20px;
+            }
+
+            .more-info-bar-container {
+                padding: 15px 25px;
+                border-radius: 0 0 12px 12px;
+            }
+
+            .more-info-button {
+                padding: 10px 20px;
+                font-size: 15px;
+                min-width: 140px;
+            }
+
+            .more-info-button .material-icons {
+                font-size: 22px;
+            }
+
+            :root {
+                --timeline-vertical-spacing: 15px;
+                --timeline-icon-size: 40px;
+                --timeline-icon-radius: calc(var(--timeline-icon-size) / 2);
+                --timeline-section-padding-vertical: 15px;
+                /* Ajuste para móvil */
+                --education-card-size: 200px;
+            }
+
+            .timeline-item {
+                padding-left: calc(var(--timeline-icon-size) + 20px);
+            }
+
+            .timeline-content {
+                padding: 12px 18px;
+                border-radius: 12px;
+                gap: 5px;
+            }
+
+            .timeline-title {
+                font-size: 17px;
+            }
+
+            .timeline-date {
+                font-size: 13px;
+            }
+
+            .education-card {
+                padding: 15px;
+                min-height: 180px;
+            }
+
+            .education-card .card-icon {
+                font-size: 28px;
+            }
+
+            .education-card .card-institution {
+                font-size: 14px;
+            }
+
+            .education-card .card-degree {
+                font-size: 13px;
+                padding-bottom: 6px;
+                margin-bottom: 8px;
+            }
+
+            .education-card .card-dates {
+                font-size: 11px;
+                margin-bottom: 5px;
+            }
+
+            .education-card .card-honors {
+                font-size: 10px;
+            }
+
+            /* Ajustes para la pestaña de Contacto */
+            .panels-wrapper {
+                flex-direction: column;
+                /* Apila los paneles verticalmente */
+            }
+
+            .profile-panel {
+                width: 100%;
+                /* Ocupa todo el ancho */
+                border-right: none;
+                /* Elimina el borde vertical */
+                border-bottom: 1px solid var(--border-color);
+                /* Añade un borde inferior para separación */
+                padding: 25px;
+                gap: 25px;
+                border-radius: 0;
+                /* No rounded corners when stacked, matches header/footer */
+            }
+
+            .profile-panel .profile-avatar {
+                width: 120px;
+                height: 120px;
+            }
+
+            .profile-panel .profile-name {
+                font-size: 24px;
+            }
+
+            .profile-panel .profile-credential {
+                font-size: 14px;
+            }
+
+            .profile-location {
+                font-size: 12px;
+            }
+
+            .profile-location .material-icons {
+                font-size: 14px;
+            }
+
+            .contact-network {
+                align-items: center;
+                /* Centrar elementos en el panel */
+            }
+
+            .contact-network-title {
+                font-size: 17px;
+                text-align: center;
+            }
+
+            .contact-link-item {
+                justify-content: center;
+                /* Centrar enlaces */
+            }
+
+            .social-icons-row {
+                justify-content: center;
+            }
+
+            .contact-icon-wrapper {
+                width: 38px;
+                height: 38px;
+                font-size: 20px;
+                border-radius: 10px;
+            }
+
+            .contact-icon-wrapper:hover .tooltip {
+                bottom: 110%;
+            }
+
+            /* Ajuste de tooltip para móvil */
+
+            .contact-form-panel {
+                width: 100%;
+                padding: 20px;
+                /* Animación para móvil */
+                animation: panel-slide-in-up-mobile 0.7s var(--transition-timing) 0.4s forwards !important;
+            }
+
+            .contact-form-inner-wrapper {
+                max-width: 100%;
+                /* Ocupa todo el ancho disponible */
+                padding: 20px;
+                gap: 15px;
+            }
+
+            .form-header h2 {
+                font-size: 22px;
+                margin-bottom: 15px;
+                gap: 8px;
+            }
+
+            .form-header h2 .material-icons {
+                font-size: 26px;
+            }
+
+            #contact-form-actual {
+                gap: 15px;
+            }
+
+            .neumorphic-input,
+            .neumorphic-textarea {
+                padding: 12px 16px;
+                font-size: 14px;
+            }
+
+            .neumorphic-textarea {
+                min-height: 100px;
+            }
+
+            .submit-button {
+                padding: 14px 20px;
+                font-size: 15px;
+            }
+
+            .feedback-message {
+                margin-top: 10px;
+            }
+
+            /* AJUSTES DE ESCALA PREMIUM PARA EL PANEL DE DESCARGA EN MÓVIL */
+            .download-panel-container {
+                flex-direction: row;
+                flex-wrap: nowrap;
+                padding: 15px 20px;
+                /* Más padding horizontal para un look premium */
+                gap: 15px;
+                align-items: center;
+            }
+
+            .download-panel-container .panel-info {
+                flex-direction: row;
+                text-align: left;
+                gap: 15px;
+                /* Espacio ajustado entre icono y texto */
+                align-items: center;
+                flex-grow: 1;
+                min-width: 0;
+            }
+
+            .download-panel-container .panel-text-content {
+                text-align: left;
+            }
+
+            .download-panel-container .panel-separator {
+                display: none;
+            }
+
+            .download-panel-container .panel-actions {
+                width: auto;
+                flex-shrink: 0;
+                gap: 6px;
+                /* Espacio ajustado entre botón e info de tamaño */
+            }
+
+            .neumorphic-download-button {
+                width: auto;
+                padding: 12px 18px;
+                /* Padding ajustado */
+                font-size: 14px;
+                /* Fuente ajustada */
+            }
+
+            .download-panel-container .panel-icon {
+                font-size: 46px;
+            }
+
+            /* Ligeramente re-escalado */
+            .download-panel-container .panel-title {
+                font-size: 17px;
+            }
+
+            /* Ligeramente re-escalado */
+            .download-panel-container .panel-subtitle {
+                font-size: 12px;
+            }
+
+            /* Ligeramente re-escalado */
+            .neumorphic-download-button .material-icons {
+                font-size: 20px;
+            }
+
+            /* Ligeramente re-escalado */
+            .file-size-info {
+                font-size: 11px;
+            }
+
+            /* Consistente */
+        }
+
+        /* --- Breakpoint para Móviles Pequeños (max-width: 480px, para 412 x 914 y menores) --- */
+        @media (max-width: 480px) {
+            body {
+                padding: 10px 5px;
+            }
+
+            .about-me-container {
+                border-radius: 8px;
+                /* Bordes aún más pequeños */
+            }
+
+            .about-me-header {
+                padding: 10px 15px;
+                border-radius: 8px 8px 0 0;
+            }
+
+            .tab-navigation {
+                gap: 8px;
+            }
+
+            .tab-btn {
+                padding: 8px 12px;
+                /* Reducir padding */
+                font-size: 13px;
+                /* Reducir fuente */
+                flex: 1 1 120px;
+                /* Asegurar que no se hagan demasiado pequeños */
+            }
+
+            .tab-btn .material-icons {
+                font-size: 18px;
+                /* Iconos más pequeños */
+            }
+
+            .tab-pane {
+                padding: 20px 15px;
+            }
+
+            #profile-tab.active {
+                padding: 0;
+            }
+
+            .initially-visible-content {
+                padding: 25px 15px 0 15px;
+                gap: 30px;
+            }
+
+            .profile-card {
+                padding: 20px;
+            }
+
+            .profile-avatar {
+                width: 100px;
+                height: 100px;
+            }
+
+            .profile-name {
+                font-size: 20px;
+                margin-top: 10px;
+                margin-bottom: 5px;
+            }
+
+            .profile-title {
+                font-size: 12px;
+                line-height: 1.3;
+            }
+
+            .section-title {
+                font-size: 18px;
+                padding-bottom: 10px;
+                margin-bottom: 12px;
+            }
+
+            .bio-text {
+                font-size: 13px;
+                line-height: 1.5;
+            }
+
+            .skills-grid,
+            .tools-grid {
+                gap: 8px;
+                justify-content: center;
+                /* Centrar chips */
+            }
+
+            .skill-chip,
+            .tool-chip {
+                padding: 8px 14px;
+                /* Más compacto */
+                font-size: 11px;
+                gap: 6px;
+                border-radius: 14px;
+            }
+
+            .collapsible-content {
+                padding: 0 15px;
+                gap: 25px;
+            }
+
+            .about-me-container.expanded .collapsible-content {
+                padding: 25px 15px 15px 15px;
+            }
+
+            .more-info-bar-container {
+                padding: 15px;
+            }
+
+            .more-info-button {
+                padding: 8px 18px;
+                font-size: 14px;
+                min-width: 120px;
+            }
+
+            .more-info-button .material-icons {
+                font-size: 20px;
+            }
+
+            /* Redefinición de variables de la línea de tiempo para móvil pequeño */
+            :root {
+                --timeline-vertical-spacing: 12px;
+                /* Espaciado aún más reducido */
+                --timeline-icon-size: 36px;
+                --timeline-icon-radius: calc(var(--timeline-icon-size) / 2);
+                --timeline-section-padding-vertical: 15px;
+                /* Ajuste para móvil */
+                --education-card-size: 160px;
+                /* Reducir tamaño base de tarjeta de educación */
+            }
+
+            .timeline-item {
+                padding-left: calc(var(--timeline-icon-size) + 15px);
+                /* Reducir padding izquierdo */
+            }
+
+            .timeline-content {
+                padding: 10px 15px;
+                border-radius: 10px;
+                gap: 4px;
+            }
+
+            .timeline-title {
+                font-size: 15px;
+            }
+
+            .timeline-date {
+                font-size: 11px;
+            }
+
+            /* Ajustes para las tarjetas de educación en móvil pequeño */
+            .education-cards-grid {
+                grid-template-columns: 1fr;
+                /* Una sola columna */
+                gap: 15px;
+            }
+
+            .education-card {
+                padding: 12px;
+                min-height: 150px;
+            }
+
+            .education-card .card-icon {
+                font-size: 26px;
+            }
+
+            .education-card .card-institution {
+                font-size: 13px;
+            }
+
+            .education-card .card-degree {
+                font-size: 12px;
+                padding-bottom: 5px;
+                margin-bottom: 6px;
+            }
+
+            .education-card .card-dates {
+                font-size: 10px;
+                margin-bottom: 4px;
+            }
+
+            .education-card .card-honors {
+                font-size: 9px;
+            }
+
+            /* Ajustes para la pestaña de Contacto en móvil pequeño */
+            .profile-panel {
+                padding: 20px;
+                gap: 20px;
+            }
+
+            .profile-panel .profile-avatar {
+                width: 100px;
+                height: 100px;
+            }
+
+            .profile-panel .profile-name {
+                font-size: 22px;
+            }
+
+            .profile-panel .profile-credential {
+                font-size: 13px;
+            }
+
+            .profile-location {
+                font-size: 11px;
+            }
+
+            .profile-location .material-icons {
+                font-size: 13px;
+            }
+
+            .contact-network-title {
+                font-size: 16px;
+                padding-bottom: 8px;
+                margin-bottom: 0;
+            }
+
+            .contact-link-item {
+                font-size: 13px;
+                gap: 10px;
+            }
+
+            .contact-icon-wrapper {
+                width: 34px;
+                height: 34px;
+                font-size: 18px;
+                border-radius: 10px;
+            }
+
+            .contact-form-panel {
+                padding: 15px;
+            }
+
+            .contact-form-inner-wrapper {
+                padding: 18px;
+                gap: 12px;
+            }
+
+            .form-header h2 {
+                font-size: 20px;
+                gap: 5px;
+            }
+
+            .form-header h2 .material-icons {
+                font-size: 24px;
+            }
+
+            #contact-form-actual {
+                gap: 15px;
+            }
+
+            .form-group label {
+                font-size: 13px;
+            }
+
+            .neumorphic-input,
+            .neumorphic-textarea {
+                padding: 10px 12px;
+                font-size: 13px;
+            }
+
+            .neumorphic-textarea {
+                min-height: 80px;
+            }
+
+            .submit-button {
+                padding: 14px 20px;
+                font-size: 15px;
+                gap: 6px;
+            }
+
+            .feedback-message {
+                font-size: 12px;
+                gap: 6px;
+                padding: 10px 12px;
+                margin-top: 8px;
+            }
+
+            /* Ajustes para el panel de descarga en móvil pequeño */
+            .download-panel-container {
+                padding: 12px 15px;
+                gap: 12px;
+            }
+
+            .download-panel-container .panel-info {
+                gap: 12px;
+            }
+
+            .download-panel-container .panel-icon {
+                font-size: 40px;
+            }
+
+            .download-panel-container .panel-title {
+                font-size: 15px;
+            }
+
+            .download-panel-container .panel-subtitle {
+                font-size: 11px;
+                line-height: 1.3;
+                /* Control de altura al envolver texto */
+            }
+
+            .download-panel-container .panel-actions {
+                gap: 5px;
+                /* Espacio entre botón e info de tamaño */
+            }
+
+            .neumorphic-download-button {
+                padding: 10px 16px;
+                font-size: 13px;
+                gap: 6px;
+            }
+
+            .neumorphic-download-button .material-icons {
+                font-size: 18px;
+            }
+
+            .file-size-info {
+                font-size: 10px;
+            }
+        }
+
+        /* --- Breakpoint para Móviles Extra Pequeños (max-width: 360px) --- */
+        @media (max-width: 360px) {
+            body {
+                padding: 8px 4px;
+            }
+
+            .about-me-container {
+                border-radius: 6px;
+            }
+
+            .about-me-header {
+                padding: 8px 10px;
+                border-radius: 6px 6px 0 0;
+                min-height: 60px;
+                /* Asegurar un tamaño mínimo para la barra de pestañas */
+            }
+
+            .tab-navigation {
+                gap: 6px;
+                flex-direction: column;
+                /* Apilar botones de pestaña en pantallas muy pequeñas */
+                width: 100%;
+            }
+
+            .tab-btn {
+                padding: 6px 10px;
+                font-size: 12px;
+                flex: 1 1 auto;
+                /* Ajuste automático de ancho */
+            }
+
+            .tab-btn .material-icons {
+                font-size: 16px;
+            }
+
+            .tab-pane {
+                padding: 15px 10px;
+            }
+
+            .initially-visible-content {
+                padding: 20px 10px 0 10px;
+                gap: 25px;
+            }
+
+            .profile-card {
+                padding: 15px;
+                gap: 10px;
+            }
+
+            .profile-avatar {
+                width: 80px;
+                height: 80px;
+            }
+
+            .profile-name {
+                font-size: 18px;
+                margin-top: 10px;
+                margin-bottom: 5px;
+            }
+
+            .profile-title {
+                font-size: 11px;
+            }
+
+            .section-title {
+                font-size: 16px;
+                padding-bottom: 8px;
+                margin-bottom: 10px;
+            }
+
+            .bio-text {
+                font-size: 13px;
+                line-height: 1.5;
+            }
+
+            .skills-grid,
+            .tools-grid {
+                gap: 6px;
+            }
+
+            .skill-chip,
+            .tool-chip {
+                padding: 6px 10px;
+                font-size: 10px;
+                gap: 4px;
+                border-radius: 12px;
+            }
+
+            .collapsible-content {
+                padding: 0 10px;
+                gap: 20px;
+            }
+
+            .about-me-container.expanded .collapsible-content {
+                padding: 20px 10px 10px 10px;
+            }
+
+            .more-info-bar-container {
+                padding: 10px;
+            }
+
+            .more-info-button {
+                padding: 6px 15px;
+                font-size: 12px;
+                min-width: 100px;
+            }
+
+            .more-info-button .material-icons {
+                font-size: 18px;
+            }
+
+            /* Redefinición de variables de la línea de tiempo para móvil extra pequeño */
+            :root {
+                --timeline-vertical-spacing: 10px;
+                --timeline-icon-size: 30px;
+                --timeline-icon-radius: calc(var(--timeline-icon-size) / 2);
+                --timeline-section-padding-vertical: 10px;
+                /* Ajuste para móvil extra pequeño */
+            }
+
+            .timeline-item {
+                padding-left: calc(var(--timeline-icon-size) + 10px);
+            }
+
+            .timeline-content {
+                padding: 8px 12px;
+                border-radius: 8px;
+                gap: 3px;
+            }
+
+            .timeline-title {
+                font-size: 14px;
+            }
+
+            .timeline-date {
+                font-size: 10px;
+            }
+
+            /* Ajustes para las tarjetas de educación en móvil extra pequeño */
+            .education-cards-grid {
+                grid-template-columns: 1fr;
+                /* Una sola columna */
+                gap: 15px;
+            }
+
+            .education-card {
+                padding: 10px;
+                min-height: 120px;
+            }
+
+            .education-card .card-icon {
+                font-size: 24px;
+            }
+
+            .education-card .card-institution {
+                font-size: 12px;
+            }
+
+            .education-card .card-degree {
+                font-size: 11px;
+                padding-bottom: 4px;
+                margin-bottom: 5px;
+            }
+
+            .education-card .card-dates {
+                font-size: 9px;
+                margin-bottom: 3px;
+            }
+
+            .education-card .card-honors {
+                font-size: 8px;
+            }
+
+            /* Ajustes para la pestaña de Contacto en móvil extra pequeño */
+            .profile-panel {
+                padding: 15px;
+                gap: 15px;
+            }
+
+            .profile-panel .profile-avatar {
+                width: 80px;
+                height: 80px;
+            }
+
+            .profile-panel .profile-name {
+                font-size: 20px;
+            }
+
+            .profile-panel .profile-credential {
+                font-size: 12px;
+            }
+
+            .profile-location {
+                font-size: 10px;
+            }
+
+            .profile-location .material-icons {
+                font-size: 12px;
+            }
+
+            .contact-network-title {
+                font-size: 15px;
+                padding-bottom: 6px;
+            }
+
+            .contact-link-item {
+                font-size: 12px;
+                gap: 8px;
+            }
+
+            .contact-icon-wrapper {
+                width: 30px;
+                height: 30px;
+                font-size: 16px;
+                border-radius: 8px;
+            }
+
+            .contact-form-panel {
+                padding: 10px;
+            }
+
+            .contact-form-inner-wrapper {
+                padding: 15px;
+                gap: 10px;
+            }
+
+            .form-header h2 {
+                font-size: 18px;
+                gap: 4px;
+            }
+
+            .form-header h2 .material-icons {
+                font-size: 22px;
+            }
+
+            #contact-form-actual {
+                gap: 10px;
+            }
+
+            .form-group label {
+                font-size: 12px;
+            }
+
+            .neumorphic-input,
+            .neumorphic-textarea {
+                padding: 8px 10px;
+                font-size: 12px;
+            }
+
+            .neumorphic-textarea {
+                min-height: 70px;
+            }
+
+            .submit-button {
+                padding: 10px 15px;
+                font-size: 13px;
+                gap: 5px;
+            }
+
+            .feedback-message {
+                font-size: 11px;
+                gap: 5px;
+                padding: 8px 10px;
+                margin-top: 6px;
+            }
+
+            /* AJUSTES DE ESCALA PREMIUM PARA EL PANEL DE DESCARGA EN MÓVIL EXTRA PEQUEÑO */
+            .download-panel-container {
+                padding: 10px 12px;
+                gap: 10px;
+            }
+
+            .download-panel-container .panel-info {
+                gap: 10px;
+            }
+
+            .download-panel-container .panel-icon {
+                font-size: 34px;
+                /* Reducido para un look más fino */
+            }
+
+            .download-panel-container .panel-title {
+                font-size: 14px;
+            }
+
+            .download-panel-container .panel-subtitle {
+                display: none;
+                /* CLAVE: Oculto para un diseño más limpio y alargado */
+            }
+
+            .download-panel-container .panel-actions {
+                gap: 5px;
+                /* Espacio consistente */
+            }
+
+            .neumorphic-download-button {
+                padding: 10px 14px;
+                /* Padding ajustado para balance */
+                font-size: 12px;
+                gap: 5px;
+            }
+
+            .neumorphic-download-button .material-icons {
+                font-size: 18px;
+            }
+
+            .file-size-info {
+                font-size: 9px;
+            }
+        }
+
+        /* === PREMIUM PDF EXPORT STYLES (RE-ARCHITECTED FOR PERFECT PROPORTIONS) === */
+        /*
+            This section implements an advanced, high-quality, two-column layout 
+            that mirrors the web app's premium aesthetic (colors, fonts, structure)
+            in a flat, professional, print-friendly format, completely omitting shadows.
+            All elements have been meticulously re-scaled and proportioned to prevent distortion
+            and ensure a perfect, premium fit on an A4 page.
+        */
+        #pdf-content-wrapper {
+            position: absolute;
+            left: -9999px;
+            /* Hide off-screen */
+            top: 0;
+            width: 210mm;
+            font-family: 'Arial', sans-serif;
+            color: var(--text-primary);
+            background-color: #ffffff;
+        }
+
+        /* Universal box-sizing for PDF content */
+        #pdf-content-wrapper *,
+        #pdf-content-wrapper *::before,
+        #pdf-content-wrapper *::after {
+            box-sizing: border-box;
+        }
+
+        /* Page container: A4 dimensions with overflow clipping for perfect rendering */
+        .pdf-page {
+            width: 210mm;
+            height: 297mm;
+            padding: 10mm;
+            /* Increased padding for a more premium, spacious layout */
+            background-color: var(--bg-main);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            /* CRITICAL: Prevents content overflow from distorting the canvas capture */
+        }
+
+        /* Material Icons font-face for html2canvas */
+        #pdf-content-wrapper .material-icons {
+            font-family: 'Material Icons';
+            speak: none;
+            font-style: normal;
+            font-weight: normal;
+            font-variant: normal;
+            text-transform: none;
+            line-height: 1;
+            letter-spacing: normal;
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+            display: inline-block;
+            white-space: nowrap;
+            word-wrap: normal;
+            direction: ltr;
+        }
+
+        /* Main 2-column layout container */
+        .pdf-premium-cv {
+            display: flex;
+            width: 100%;
+            height: 100%;
+            flex-grow: 1;
+        }
+
+        /* === Sidebar (Left Column) - Rescaled for better proportions === */
+        .pdf-sidebar {
+            width: 70mm;
+            /* Rescaled width */
+            height: 100%;
+            background-color: var(--bg-component);
+            padding: 8mm;
+            /* Consistent padding */
+            display: flex;
+            flex-direction: column;
+            color: var(--text-primary);
+            flex-shrink: 0;
+            border-right: 0.5px solid var(--border-color);
+        }
+
+        .pdf-profile-intro {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+            margin-bottom: 6mm;
+            /* Adjusted spacing */
+        }
+
+        .pdf-avatar {
+            width: 30mm;
+            /* Scaled down */
+            height: 30mm;
+            /* Scaled down */
+            border-radius: 50%;
+            object-fit: cover;
+            border: 1.5px solid var(--border-color);
+            margin-bottom: 3.5mm;
+            /* Adjusted spacing */
+        }
+
+        .pdf-profile-intro h1 {
+            font-size: 16pt;
+            /* Scaled down */
+            font-weight: bold;
+            color: var(--accent-color);
+            margin: 0 0 1.5mm 0;
+            line-height: 1.15;
+        }
+
+        .pdf-profile-intro p {
+            font-size: 8pt;
+            /* Scaled down */
+            color: var(--text-secondary);
+            margin: 0;
+            line-height: 1.4;
+        }
+
+        /* Sidebar Section Styling */
+        .pdf-sidebar-section {
+            margin-bottom: 5.5mm;
+            /* Adjusted spacing */
+        }
+
+        .pdf-sidebar-section h2 {
+            font-size: 10pt;
+            /* Scaled down */
+            font-weight: bold;
+            color: var(--text-primary);
+            margin: 0 0 3mm 0;
+            padding-bottom: 1.5mm;
+            border-bottom: 0.5px solid var(--border-color);
+            display: flex;
+            align-items: center;
+            gap: 2mm;
+        }
+
+        .pdf-sidebar-section h2 .material-icons {
+            font-size: 11pt;
+            /* Scaled down */
+            color: var(--accent-color);
+        }
+
+        /* Contact Items in Sidebar */
+        .pdf-contact-list {
+            display: flex;
+            flex-direction: column;
+            gap: 2.5mm;
+            /* Adjusted spacing */
+        }
+
+        .pdf-contact-item {
+            display: flex;
+            align-items: center;
+            gap: 2mm;
+            font-size: 7.5pt;
+            /* Scaled down */
+            color: var(--text-secondary);
+            word-break: break-all;
+            /* Keep this for long emails */
+        }
+
+        .pdf-contact-item .material-icons {
+            font-size: 9pt;
+            /* Scaled down */
+            color: var(--accent-color);
+            width: 3.5mm;
+            /* Adjusted */
+            text-align: center;
+            flex-shrink: 0;
+        }
+
+        /* Skills/Tools Chips in Sidebar */
+        .pdf-chips-grid {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 1.5mm 2mm;
+            /* row-gap, column-gap */
+        }
+
+        .pdf-chip {
+            background-color: var(--bg-inset);
+            border: 0.5px solid var(--border-color);
+            color: var(--text-primary);
+            padding: 1mm 2.5mm;
+            /* Adjusted */
+            border-radius: 3mm;
+            font-size: 7pt;
+            /* Scaled down */
+            font-weight: 500;
+            display: inline-flex;
+            align-items: center;
+            gap: 1.5mm;
+        }
+
+        .pdf-chip .material-icons {
+            font-size: 8pt;
+            /* Scaled down */
+            color: var(--text-secondary);
+        }
+
+        /* Education List in Sidebar */
+        .pdf-education-list {
+            display: flex;
+            flex-direction: column;
+            gap: 2.5mm;
+        }
+
+        .pdf-education-item {
+            font-size: 7.5pt;
+            /* Scaled down */
+        }
+
+        .pdf-education-item strong {
+            display: block;
+            color: var(--text-primary);
+            font-weight: bold;
+            font-size: 8pt;
+        }
+
+        .pdf-education-item span {
+            display: block;
+            color: var(--text-secondary);
+            font-size: 7pt;
+            /* Scaled down */
+        }
+
+        .pdf-education-item em {
+            display: block;
+            color: var(--text-secondary);
+            font-style: italic;
+            font-size: 6.5pt;
+            /* Scaled down */
+            margin-top: 1mm;
+        }
+
+        /* === Main Content (Right Column) - Rescaled for better proportions === */
+        .pdf-main-content {
+            width: calc(100% - 70mm);
+            /* Rescaled width to fill remaining space */
+            height: 100%;
+            background-color: var(--bg-main);
+            padding: 8mm 0 8mm 10mm;
+            /* Top, Right, Bottom, Left */
+            display: flex;
+            flex-direction: column;
+            flex-shrink: 0;
+        }
+
+        .pdf-main-section {
+            margin-bottom: 5.5mm;
+            /* Adjusted spacing */
+        }
+
+        .pdf-main-section:last-of-type {
+            margin-bottom: 0;
+            /* Remove margin from last section */
+        }
+
+        .pdf-main-section h2 {
+            font-size: 14pt;
+            /* Scaled down */
+            font-weight: bold;
+            color: var(--text-primary);
+            margin: 0 0 3mm 0;
+            padding-bottom: 2mm;
+            border-bottom: 0.5px solid var(--border-color);
+            display: flex;
+            align-items: center;
+            gap: 2.5mm;
+        }
+
+        .pdf-main-section h2 .material-icons {
+            font-size: 15pt;
+            /* Scaled down */
+            color: var(--accent-color);
+        }
+
+        .pdf-bio {
+            font-size: 8.5pt;
+            /* Scaled down */
+            line-height: 1.6;
+            color: var(--text-secondary);
+            text-align: justify;
+            word-wrap: break-word;
+            /* Safety for long words */
+        }
+
+        .pdf-bio strong,
+        .pdf-bio em {
+            color: var(--text-primary);
+        }
+
+        /* Timeline in Main Content */
+        .pdf-timeline-section {
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            gap: 3.5mm;
+            /* Adjusted spacing */
+            padding-left: 8mm;
+            /* Space for the timeline line and icons */
+            margin-top: 1mm;
+        }
+
+        .pdf-timeline-section::before {
+            content: '';
+            position: absolute;
+            left: 2.5mm;
+            /* Center of the 5mm icon */
+            top: 3mm;
+            /* Start below the section title */
+            width: 1px;
+            height: calc(100% - 3mm);
+            /* Adjust height */
+            background-color: var(--border-color);
+            z-index: 1;
+        }
+
+        .pdf-timeline-item {
+            position: relative;
+            padding-left: 0;
+            /* Padding is now on the parent */
+            z-index: 2;
+        }
+
+        .pdf-timeline-icon-wrapper {
+            position: absolute;
+            left: -8mm;
+            /* Position over the parent's padding */
+            top: 1mm;
+            /* Align with text */
+            width: 5mm;
+            /* Scaled down */
+            height: 5mm;
+            /* Scaled down */
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: var(--bg-main);
+            border-radius: 50%;
+        }
+
+        .pdf-timeline-icon {
+            width: 5mm;
+            /* Scaled down */
+            height: 5mm;
+            /* Scaled down */
+            border-radius: 50%;
+            background: var(--bg-component);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border: 0.5px solid var(--border-color);
+            color: var(--accent-color);
+            font-size: 8pt;
+            /* Scaled down */
+        }
+
+        .pdf-timeline-content {
+            flex-grow: 1;
+        }
+
+        .pdf-timeline-content h3 {
+            font-size: 9.5pt;
+            /* Scaled down */
+            font-weight: bold;
+            color: var(--text-primary);
+            margin: 0 0 1mm 0;
+        }
+
+        .pdf-timeline-content p {
+            font-size: 8pt;
+            /* Scaled down */
+            color: var(--text-secondary);
+            margin: 0;
+        }
+
+        /* Footer */
+        .pdf-premium-footer {
+            margin-top: auto;
+            /* Push to bottom */
+            padding-top: 2.5mm;
+            /* Adjusted */
+            text-align: center;
+            font-size: 6pt;
+            /* Scaled down */
+            color: var(--text-secondary);
+            border-top: 0.5px solid var(--border-color);
+        }
+    </style>
+</head>
+
+<body>
+    <!-- Contenedor Oculto para Generación de PDF -->
+    <div id="pdf-content-wrapper">
+        <div id="pdf-page-1" class="pdf-page"></div>
+        <div id="pdf-page-2" class="pdf-page"></div> <!-- Kept for compatibility, but will not be used -->
+    </div>
+
+
+    <div class="about-me-container" id="about-me-section">
+        <!-- SECCIÓN: Cabecera con Pestañas -->
+        <header class="about-me-header">
+            <nav class="tab-navigation">
+                <button class="tab-btn active" data-target-tab="profile-tab">
+                    <i class="material-icons" translate="no">account_circle</i>
+                    <span>Perfil Profesional</span>
+                </button>
+                <button class="tab-btn" data-target-tab="contact-tab">
+                    <i class="material-icons" translate="no">contact_mail</i>
+                    <span>Contacto</span>
+                </button>
+            </nav>
+        </header>
+
+        <!-- Contenedor Principal de los Paneles de Contenido de Pestañas -->
+        <main class="tab-content-wrapper">
+            <!-- Panel de Contenido: Perfil Profesional -->
+            <div id="profile-tab" class="tab-pane active">
+                <!-- SECCIONES INICIALMENTE VISIBLES -->
+                <div class="initially-visible-content">
+                    <!-- Sección de Perfil: Centrada Horizontalmente -->
+                    <div class="profile-section-wrapper">
+                        <div class="profile-card">
+                            <img src="Logo.png" alt="Brayan Prendas Avatar" class="profile-avatar" data-profile-image>
+                            <h2 class="profile-name" data-profile-name>Brayan Prendas</h2>
+                            <p class="profile-title" data-profile-title>Modelador BIM Arquitectónico | Diseñador de aplicaciones Web |
+                                Cálculo en Presupuesto</p>
+                        </div>
+                    </div>
+
+                    <!-- Sección de Experiencia Profesional (biografía principal) -->
+                    <div class="experience-section">
+                        <h3 class="section-title">Experiencia Profesional</h3>
+                        <p class="bio-text">
+                            Desde <strong>2021</strong>, me he dedicado al dibujo arquitectónico con un enfoque
+                            permanente en el aprendizaje y la aplicación de lo más avanzado disponible. He desarrollado
+                            mis habilidades en <strong>modelado 3D y dibujo BIM</strong> con herramientas como
+                            <strong>Revit y AutoCAD</strong>, respaldado por mi formación académica especializada en
+                            <em>dibujo asistido por computadora</em> y por una experiencia práctica que me ha permitido
+                            comprender a fondo los materiales de construcción, así como manejar cálculos y presupuestos
+                            esenciales. Actualmente me encuentro en proceso de certificación oficial con
+                            <strong>Autodesk</strong>, un paso que refleja mi compromiso de formalizar y profundizar
+                            continuamente mis conocimientos, siempre explorando nuevas formas de mejorar y aplicar lo
+                            que aprendo en cada proyecto.
+                        </p>
+                    </div>
+                </div>
+
+                <!-- CONTENEDOR PLEGABLE CON INFORMACIÓN ADICIONAL -->
+                <div class="collapsible-content" id="collapsible-info">
+                    <!-- Sección de Filosofía y Enfoque -->
+                    <div class="philosophy-section">
+                        <h3 class="section-title">Filosofía y Enfoque</h3>
+                        <p class="bio-text" data-bio-text>
+                            Entiendo la arquitectura como una combinación equilibrada entre <strong>funcionalidad y
+                                diseño práctico</strong>, donde cada decisión tiene una razón de ser. Mi filosofía se
+                            centra en la <em>búsqueda continua de conocimientos y nuevas experiencias en
+                                tecnología</em>, con un enfoque proactivo que me impulsa a crear diseños que no solo
+                            sean útiles, sino que también <strong>conecten con las personas y su entorno</strong>. Esto
+                            lo logro a través de una investigación detallada, el uso inteligente de herramientas
+                            tecnológicas y un firme compromiso con la eficiencia. Para mí, cada proyecto es una
+                            oportunidad de mejorar y aportar soluciones que generen un <em>impacto positivo y
+                                duradero</em>.
+                        </p>
+                    </div>
+
+                    <!-- NUEVA SECCIÓN: Innovación y Enfoque Actual -->
+                    <div class="innovation-section">
+                        <h3 class="section-title">Innovación y Enfoque Actual</h3>
+                        <p class="bio-text">
+                            Mi compromiso con las herramientas actuales me ha llevado a integrar soluciones tecnológicas
+                            que <strong>optimizan el trabajo del día a día</strong> y mejoran la presentación de los
+                            proyectos. Actualmente me enfoco en el <strong>desarrollo de aplicaciones web mediante
+                                programación</strong> y en la implementación de <strong>Inteligencia Artificial para la
+                                visualización</strong>, lo que permite transformar la forma en que conceptualizamos y
+                            presentamos diseños. Estas habilidades me permiten no solo manejar las herramientas
+                            fundamentales con soltura, sino también ofrecer una <em>perspectiva para el diseño</em>
+                            innovadora y una capacidad para entender y satisfacer las necesidades del cliente de una
+                            manera que las soluciones tradicionales no permiten. Mi página web personal es un ejemplo
+                            concreto de cómo aplico estas ideas para comunicar proyectos de forma más clara y efectiva.
+                        </p>
+                    </div>
+
+                    <!-- Sección de Habilidades Clave -->
+                    <div class="skills-section">
+                        <h3 class="section-title">Habilidades Clave</h3>
+                        <div class="skills-grid" data-skills-container>
+                            <span class="skill-chip"><i class="material-icons" translate="no">construction</i> Dibujo
+                                BIM Arquitectónico</span>
+                            <span class="skill-chip"><i class="material-icons" translate="no">request_quote</i> Cálculo
+                                y Presupuesto</span>
+                            <span class="skill-chip"><i class="material-icons" translate="no">code</i> Diseño Web
+                                Front-End</span>
+                            <span class="skill-chip"><i class="material-icons" translate="no">auto_awesome</i>
+                                Visualización Arquitectónica Generativa con IA</span>
+                            <span class="skill-chip"><i class="material-icons" translate="no">lightbulb</i> Innovación
+                                Continua</span>
+                            <span class="skill-chip"><i class="material-icons" translate="no">description</i>
+                                Documentación Técnica</span>
+                        </div>
+                    </div>
+
+                    <!-- 1. Sección de Herramientas de Trabajo -->
+                    <div class="tools-section">
+                        <h3 class="section-title">Herramientas de Trabajo</h3>
+                        <div class="tools-grid" data-tools-container>
+                            <span class="tool-chip"><i class="material-icons" translate="no">apartment</i> Autodesk
+                                Revit</span>
+                            <span class="tool-chip"><i class="material-icons" translate="no">design_services</i>
+                                AutoCAD</span>
+                            <span class="tool-chip"><i class="material-icons" translate="no">psychology_alt</i> Sistemas
+                                de IA Generativa y Automatización Visual</span>
+                            <span class="tool-chip"><i class="material-icons" translate="no">brush</i> Herramientas de
+                                Diseño y Composición Habituales</span>
+                            <span class="tool-chip"><i class="material-icons" translate="no">desktop_windows</i>
+                                Herramientas de Representación y Soporte (Entorno Windows)</span>
+                        </div>
+                    </div>
+
+                    <!-- 2. Sección de Trayectoria Profesional (detallada en línea de tiempo) -->
+                    <div class="experience-section">
+                        <h3 class="section-title">Trayectoria Profesional</h3>
+                        <div class="timeline-section" data-professional-experience-container>
+                            <div class="timeline-item">
+                                <div class="timeline-icon-wrapper">
+                                    <span class="material-icons timeline-icon" translate="no">business_center</span>
+                                </div>
+                                <div class="timeline-content">
+                                    <h4 class="timeline-title">Desarrollo en Modelado BIM & Visualización 3D</h4>
+                                    <p class="timeline-date">2021 - Presente</p>
+                                </div>
+                            </div>
+                            <div class="timeline-item">
+                                <div class="timeline-icon-wrapper">
+                                    <span class="material-icons timeline-icon" translate="no">apartment</span>
+                                </div>
+                                <div class="timeline-content">
+                                    <h4 class="timeline-title">Dibujante Arquitectónico (Práctica Profesional)</h4>
+                                    <p class="timeline-date">Octubre 2023 - Diciembre 2023</p>
+                                </div>
+                            </div>
+                            <div class="timeline-item">
+                                <div class="timeline-icon-wrapper">
+                                    <span class="material-icons timeline-icon" translate="no">request_quote</span>
+                                </div>
+                                <div class="timeline-content">
+                                    <h4 class="timeline-title">Cálculo y Presupuesto (Integrado en Práctica Profesional)
+                                    </h4>
+                                    <p class="timeline-date">2023 - Presente</p>
+                                </div>
+                            </div>
+                            <div class="timeline-item">
+                                <div class="timeline-icon-wrapper">
+                                    <span class="material-icons timeline-icon" translate="no">workspace_premium</span>
+                                </div>
+                                <div class="timeline-content">
+                                    <h4 class="timeline-title">Proceso de Certificación Oficial Autodesk (Revit &
+                                        AutoCAD)</h4>
+                                    <p class="timeline-date">2026 - Presente</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 3. Sección de Educación y Formación (en formato de tarjetas) -->
+                    <div class="education-section">
+                        <h3 class="section-title">Educación y Formación</h3>
+                        <div class="education-cards-grid" data-education-cards-grid>
+                            <!-- Las tarjetas se generarán dinámicamente con JS -->
+                        </div>
+                    </div>
+
+                    <!-- NUEVO: Sección para Descargar PDF del Perfil -->
+                    <div class="download-profile-pdf-section">
+                        <h3 class="section-title">Documentación Profesional</h3>
+                        <p class="bio-text">
+                            Desde aquí puedes descargar mi currículum profesional en formato PDF, un documento que
+                            encapsula mi trayectoria profesional.
+                        </p>
+                        <div class="download-panel-container">
+                            <!-- Lado izquierdo: Información del archivo -->
+                            <div class="panel-info">
+                                <span class="material-icons panel-icon" translate="no">picture_as_pdf</span>
+                                <div class="panel-text-content">
+                                    <h2 class="panel-title">Perfil Profesional en PDF</h2>
+                                    <p class="panel-subtitle">Currículum Vitae y Portafolio Breve</p>
+                                </div>
+                            </div>
+                            <!-- Separador Vertical -->
+                            <div class="panel-separator"></div>
+                            <!-- Lado derecho: Acciones -->
+                            <div class="panel-actions">
+                                <button id="download-cv-button" class="neumorphic-download-button"
+                                    title="Haz clic para descargar mi perfil profesional">
+                                    <span class="material-icons" translate="no"
+                                        data-default-icon="file_download">file_download</span>
+                                    <span class="button-text">Descargar PDF</span>
+                                    <div class="neumorphic-spinner"></div>
+                                </button>
+                                <p class="file-size-info">Formato: PDF | Tamaño: <span id="pdf-size-display">Aprox. 2.5
+                                        MB</span></p>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+
+                <!-- BARRA INFERIOR CONTENEDORA PARA EL BOTÓN "MÁS INFORMACIÓN" -->
+                <div class="more-info-bar-container">
+                    <!-- Botón para expandir/colapsar -->
+                    <button class="more-info-button" id="more-info-button" aria-expanded="false"
+                        aria-controls="collapsible-info" title="Más información">
+                        <span class="material-icons" translate="no">expand_more</span>
+                        <span>Más Información</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Panel de Contenido: Contacto -->
+            <div id="contact-tab" class="tab-pane">
+                <div class="panels-wrapper">
+                    <!-- PANEL IZQUIERDO: PERFIL PROFESIONAL (from new contact component) -->
+                    <aside class="profile-panel">
+                        <div class="profile-identity">
+                            <!-- Nota del Alquimista: Reemplazar 'via.placeholder.com' con una imagen real para producción. -->
+                            <img src="Logo.png" alt="Brayan Prendas Avatar" class="profile-avatar"
+                                data-contact-profile-image>
+                            <h2 class="profile-name" data-contact-profile-name>Brayan Prendas</h2>
+                            <p class="profile-credential" data-contact-profile-credential>Modelador BIM Arquitectónico | Diseñador de aplicaciones Web |
+                                Cálculo en Presupuesto</p>
+                            <p class="profile-location"><span class="material-icons"
+                                    translate="no">location_on</span>Santiago de Puriscal, San José, Costa Rica</p>
+                        </div>
+
+                        <div class="contact-network">
+                            <h3 class="contact-network-title">Conéctese con nosotros:</h3>
+
+                            <!-- Enlaces de Email, Teléfono y WhatsApp -->
+                            <a href="mailto:brayanprendavindas@gmail.com" class="contact-link-item" target="_blank"
+                                rel="noopener noreferrer">
+                                <div class="contact-icon-wrapper"
+                                    aria-label="Enviar un correo electrónico a brayanprendavindas@gmail.com">
+                                    <span class="material-icons" translate="no">mail</span>
+                                    <span class="tooltip">Enviar Email</span>
+                                </div>
+                                brayanprendavindas@gmail.com
+                            </a>
+                            <a href="tel:+50660908949" class="contact-link-item" target="_blank"
+                                rel="noopener noreferrer">
+                                <div class="contact-icon-wrapper"
+                                    aria-label="Contactar a Brayan Prendas por teléfono al +506 60-90-89-49">
+                                    <span class="material-icons" translate="no">phone</span>
+                                    <span class="tooltip">Llamar por Teléfono</span>
+                                </div>
+                                +506 60-90-89-49
+                            </a>
+                            <a href="https://wa.me/50660908949" class="contact-link-item" target="_blank"
+                                rel="noopener noreferrer">
+                                <div class="contact-icon-wrapper"
+                                    aria-label="Enviar mensaje a Brayan Prendas por WhatsApp al +506 60-90-89-49">
+                                    <span class="material-icons" translate="no">chat</span>
+                                    <span class="tooltip">Enviar Mensaje WhatsApp</span>
+                                </div>
+                                Contactar por WhatsApp
+                            </a>
+                            <a href="https://www.instagram.com/brayanp_vindas/" class="contact-link-item"
+                                target="_blank" rel="noopener noreferrer">
+                                <div class="contact-icon-wrapper"
+                                    aria-label="Visitar el perfil de Instagram de Brayan Prendas">
+                                    <span class="material-icons" translate="no">photo_camera</span>
+                                    <span class="tooltip">Ver Instagram</span>
+                                </div>
+                                Perfil de Instagram
+                            </a>
+                        </div>
+                    </aside>
+
+                    <!-- PANEL DERECHO: FORMULARIO DE CONTACTO DINÁMICO -->
+                    <main class="contact-form-panel">
+                        <!-- CAJA DE COMPROMISO NEUMÓRFICA PARA EL FORMULARIO -->
+                        <div class="contact-form-inner-wrapper">
+                            <div class="form-header">
+                                <h2><span class="material-icons" translate="no">chat</span>Iniciemos una Conversación
+                                </h2>
+                            </div>
+                            <form id="contact-form-actual"> <!-- Renamed ID to avoid conflict -->
+                                <div class="form-group">
+                                    <label for="sender-name">Su Nombre Completo</label>
+                                    <input type="text" id="sender-name" class="neumorphic-input"
+                                        placeholder="Ingrese su nombre completo..." required>
+                                </div>
+                                <div class="form-group">
+                                    <label for="email-contact-form">Su Correo Electrónico</label>
+                                    <!-- Renamed ID to avoid conflict -->
+                                    <input type="email" id="email-contact-form" class="neumorphic-input"
+                                        placeholder="Su correo electrónico para contacto..." required>
+                                </div>
+                                <div class="form-group">
+                                    <label for="titulo">Asunto del Mensaje</label>
+                                    <input type="text" id="titulo" class="neumorphic-input"
+                                        placeholder="Asunto de su consulta o proyecto..." required>
+                                </div>
+                                <div class="form-group">
+                                    <label for="mensaje">Su Mensaje</label>
+                                    <textarea id="mensaje" class="neumorphic-textarea"
+                                        placeholder="Detalle su proyecto o consulta aquí..." required></textarea>
+                                </div>
+
+                                <button type="submit" class="submit-button" id="submit-button-actual">
+                                    <!-- Renamed ID to avoid conflict -->
+                                    <span class="material-icons" translate="no">send</span>
+                                    Enviar Mensaje
+                                    <div class="spinner" id="submit-spinner-actual"></div>
+                                    <!-- Renamed ID to avoid conflict -->
+                                </button>
+
+                                <div id="feedback-message-actual" class="feedback-message" role="alert"
+                                    aria-live="polite"></div> <!-- Renamed ID to avoid conflict -->
+                            </form>
+                        </div>
+                    </main>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const aboutMeSection = document.getElementById('about-me-section');
+            const moreInfoButton = document.getElementById('more-info-button');
+            const collapsibleInfo = document.getElementById('collapsible-info');
+
+            // Elementos para la navegación por pestañas
+            const tabButtons = document.querySelectorAll('.tab-btn');
+            const tabPanes = document.querySelectorAll('.tab-pane');
+
+            // Data simulada para el componente (normalmente vendría de una API o CMS)
+            const architectData = {
+                profileImage: "Logo.png", /* Ejemplo de imagen profesional */
+                name: "Brayan Prendas", // Actualizado
+                title: "Modelador BIM Arquitectónico | Diseñador de aplicaciones Web | Cálculo en Presupuesto", // Ajustado para una descripción concisa y premium
+                location: "Santiago de Puriscal, San José, Costa Rica", // Nueva ubicación para el perfil de contacto
+                biography: `Entiendo la arquitectura como una combinación equilibrada entre <strong>funcionalidad y diseño práctico</strong>, donde cada decisión tiene una razón de ser. Mi filosofía se centra en la <em>búsqueda continua de conocimientos y nuevas experiencias en tecnología</em>, con un enfoque proactivo que me impulsa a crear diseños que no solo sean útiles, sino que también <strong>conecten con las personas y su entorno</strong>. Esto lo logro a través de una investigación detallada, el uso inteligente de herramientas tecnológicas y un firme compromiso con la eficiencia. Para mí, cada proyecto es una oportunidad de mejorar y aportar soluciones que generen un <em>impacto positivo y duradero</em>.`,
+                skills: [
+                    { icon: "construction", name: "Dibujo BIM Arquitectónico" },
+                    { icon: "request_quote", name: "Cálculo y Presupuesto" },
+                    { icon: "code", name: "Diseño Web Front-End" },
+                    { icon: "auto_awesome", name: "Visualización Arquitectónica Generativa con IA" },
+                    { icon: "lightbulb", name: "Innovación Continua" },
+                    { icon: "description", name: "Documentación Técnica" }
+                ],
+                tools: [ // Nueva data para herramientas
+                    { icon: "apartment", name: "Autodesk Revit" },
+                    { icon: "design_services", name: "AutoCAD" },
+                    { icon: "psychology_alt", name: "Sistemas de IA Generativa y Automatización Visual" },
+                    { icon: "brush", name: "Herramientas de Diseño y Composición Habituales" },
+                    { icon: "desktop_windows", name: "Herramientas de Representación y Soporte (Entorno Windows)" }
+                ],
+                professionalExperience: [ // Nueva data para experiencia, ajustada para "desde 2021 en aprendizaje"
+                    { icon: "business_center", title: "Desarrollo en Modelado BIM & Visualización 3D", date: "2021 - Presente" }, // Adjusted date and added autodidacta
+                    { icon: "apartment", title: "Dibujante Arquitectónico (Práctica Profesional)", date: "Octubre 2023 - Diciembre 2023" },
+                    { icon: "request_quote", title: "Cálculo y Presupuesto (Integrado en Práctica Profesional)", date: "2023 - Presente" }, // Modified date
+                    { icon: "workspace_premium", title: "Proceso de Certificación Oficial Autodesk (Revit & AutoCAD)", date: "2026 - Presente" }
+                ],
+                education: [ // Nueva data para educación en formato de tarjeta
+                    { icon: "school", institution: "Colegio Técnico Profesional", degree: "Técnico en Dibujo Arquitectónico", dates: "Graduado: 2023", honors: "Formación Oficial en Diseño y Delineación" },
+                    { icon: "auto_stories", institution: "Desarrollo Profesional Autodidacta", degree: "Modelado 3D, Visualización, BIM y Diseño Digital", dates: "2021 - Presente", honors: "Dominio Continuo de Software y Metodologías Avanzadas" }, // Modified date
+                    { icon: "psychology_alt", institution: "Innovación Tecnológica Continua", degree: "Diseño Web y Aplicaciones de IA para Visualización", dates: "2022 - Presente", honors: "Adaptación Proactiva y Generación Eficiente de Imágenes" } // Modified date
+                ],
+                contact: { // Datos de contacto
+                    email: "brayanprendavindas@gmail.com",
+                    phone: "+50660908949",
+                    whatsapp: "50660908949",
+                }
+            };
+
+            // Función para crear un elemento chip (habilidad o herramienta)
+            function createChipElement(item, type) {
+                const chip = document.createElement('span');
+                chip.classList.add(`${type}-chip`);
+                chip.innerHTML = `<i class="material-icons" translate="no">${item.icon}</i> ${item.name}`;
+                return chip;
+            }
+
+            // Función para crear un elemento de la línea de tiempo (experiencia profesional)
+            function createTimelineItem(item) {
+                const timelineItem = document.createElement('div');
+                timelineItem.classList.add('timeline-item');
+                timelineItem.innerHTML = `
+                    <div class="timeline-icon-wrapper">
+                        <span class="material-icons timeline-icon" translate="no">${item.icon}</span>
+                    </div>
+                    <div class="timeline-content">
+                        <h4 class="timeline-title">${item.title}</h4>
+                        <p class="timeline-date">${item.date}</p>
+                    </div>
+                `;
+                return timelineItem;
+            }
+
+            // Función para crear una tarjeta de educación
+            function createEducationCard(item, index) {
+                const card = document.createElement('div');
+                card.classList.add('education-card');
+                card.innerHTML = `
+                    <div class="card-header">
+                        <span class="material-icons card-icon" translate="no">${item.icon}</span>
+                        <h4 class="card-institution">${item.institution}</h4>
+                    </div>
+                    <p class="card-degree">${item.degree}</p>
+                    <p class="card-dates">${item.dates}</p>
+                    ${item.honors ? `<p class="card-honors">${item.honors}</p>` : ''}
+                `;
+                // Aplica la animación con un retraso para el efecto secuencial
+                setTimeout(() => {
+                    card.classList.add('animate-in');
+                }, 100 * index); // Pequeño retraso para cada tarjeta
+                return card;
+            }
+
+
+            // Función para renderizar el componente con los datos
+            function renderAboutMe() {
+                // --- Perfil Profesional Tab ---
+                // Actualizar imagen de perfil
+                const profileImageEl = aboutMeSection.querySelector('[data-profile-image]');
+                if (profileImageEl) {
+                    profileImageEl.src = architectData.profileImage;
+                }
+
+                // Actualizar nombre y título
+                const profileNameEl = aboutMeSection.querySelector('[data-profile-name]');
+                if (profileNameEl) {
+                    profileNameEl.textContent = architectData.name;
+                }
+                const profileTitleEl = aboutMeSection.querySelector('[data-profile-title]');
+                if (profileTitleEl) {
+                    profileTitleEl.textContent = architectData.title;
+                }
+
+                // La biografía de "Experiencia Profesional" visible por defecto
+                // Esta sección ya está hardcodeada en el HTML y se ha actualizado manualmente arriba.
+                // No hay necesidad de JS para esta sección si ya está en el HTML.
+
+                // Actualizar biografía (soporta HTML básico) - AHORA SOLO PARA COLLAPSIBLE CONTENT
+                const bioTextEl = collapsibleInfo.querySelector('[data-bio-text]');
+                if (bioTextEl) {
+                    bioTextEl.innerHTML = architectData.biography;
+                }
+
+                // Actualizar chips de habilidades - AHORA SOLO PARA COLLAPSIBLE CONTENT
+                const skillsContainer = collapsibleInfo.querySelector('[data-skills-container]');
+                if (skillsContainer) {
+                    skillsContainer.innerHTML = ''; // Limpiar existentes
+                    architectData.skills.forEach(skill => {
+                        skillsContainer.appendChild(createChipElement(skill, 'skill'));
+                    });
+                }
+
+                // Renderizar chips de herramientas
+                const toolsGridEl = collapsibleInfo.querySelector('[data-tools-container]');
+                if (toolsGridEl) {
+                    toolsGridEl.innerHTML = '';
+                    architectData.tools.forEach(tool => {
+                        toolsGridEl.appendChild(createChipElement(tool, 'tool'));
+                    });
+                }
+
+                // Renderizar experiencia profesional (timeline)
+                const experienceTimelineEl = collapsibleInfo.querySelector('[data-professional-experience-container]');
+                if (experienceTimelineEl) {
+                    experienceTimelineEl.innerHTML = '';
+                    architectData.professionalExperience.forEach(item => {
+                        experienceTimelineEl.appendChild(createTimelineItem(item));
+                    });
+                }
+
+                // Renderizar educación (NUEVAS TARJETAS)
+                const educationCardsGridEl = collapsibleInfo.querySelector('[data-education-cards-grid]');
+                if (educationCardsGridEl) {
+                    educationCardsGridEl.innerHTML = ''; // Limpiar existentes
+                    architectData.education.forEach((item, index) => {
+                        educationCardsGridEl.appendChild(createEducationCard(item, index));
+                    });
+                }
+
+                // --- Contact Tab: Update dynamic content ---
+                const contactProfileImageEl = document.querySelector('#contact-tab .profile-panel .profile-avatar');
+                if (contactProfileImageEl) {
+                    contactProfileImageEl.src = architectData.profileImage;
+                }
+                const contactProfileNameEl = document.querySelector('#contact-tab .profile-panel .profile-name');
+                if (contactProfileNameEl) {
+                    contactProfileNameEl.textContent = architectData.name;
+                }
+                const contactProfileCredentialEl = document.querySelector('#contact-tab .profile-panel .profile-credential');
+                if (contactProfileCredentialEl) {
+                    contactProfileCredentialEl.textContent = architectData.title;
+                }
+                const contactProfileLocationEl = document.querySelector('#contact-tab .profile-location');
+                if (contactProfileLocationEl) {
+                    // Update the text node, keeping the icon
+                    // Assuming the text is directly inside the <p> after the <span> icon
+                    contactProfileLocationEl.lastChild.nodeValue = architectData.location;
+                }
+
+                // NUEVO: Renderizar el contenido para el PDF
+                renderPdfContent();
+            }
+
+            // Lógica para la navegación por pestañas
+            tabButtons.forEach(button => {
+                button.addEventListener('click', () => {
+                    // Remover 'active' de todos los botones y paneles
+                    tabButtons.forEach(btn => btn.classList.remove('active'));
+                    tabPanes.forEach(pane => pane.classList.remove('active'));
+
+                    // Añadir 'active' al botón clickeado y su panel correspondiente
+                    button.classList.add('active');
+                    const targetTabId = button.dataset.targetTab;
+                    document.getElementById(targetTabId).classList.add('active');
+
+                    // Controlar la visibilidad del botón "Más Información"
+                    if (targetTabId === 'profile-tab') {
+                        moreInfoButton.parentElement.style.display = 'flex'; // Mostrar la barra del botón
+                    } else {
+                        moreInfoButton.parentElement.style.display = 'none'; // Ocultar la barra del botón
+                    }
+                    // Re-initialize contact form logic if contact tab is activated
+                    if (targetTabId === 'contact-tab') {
+                        initializeContactFormLogic();
+                    }
+                });
+            });
+
+            // Lógica para el botón de "Más Información" (original)
+            moreInfoButton.addEventListener('click', () => {
+                const isExpanded = aboutMeSection.classList.toggle('expanded'); // aboutMeSection controla el estado general
+                moreInfoButton.classList.toggle('expanded', isExpanded);
+                // Cambiar el texto del botón
+                moreInfoButton.querySelector('span:last-child').textContent = isExpanded ? 'Menos Información' : 'Más Información';
+                moreInfoButton.setAttribute('aria-expanded', isExpanded);
+
+                if (isExpanded) {
+                    // Cuando se expande, calculamos la altura real del contenido para una transición suave.
+                    collapsibleInfo.style.maxHeight = 'none'; // Temporalmente a 'none' para obtener la altura completa
+                    const scrollHeight = collapsibleInfo.scrollHeight;
+                    collapsibleInfo.style.maxHeight = '0px'; // Volver a 0 para el inicio de la transición
+                    // Forzar el reflow para que el navegador "vea" el cambio a 0 antes de aplicar la nueva altura
+                    void collapsibleInfo.offsetWidth;
+                    collapsibleInfo.style.maxHeight = scrollHeight + 'px';
+
+                    // Una vez que la transición haya terminado, eliminamos el max-height para permitir que el contenido se adapte naturalmente
+                    collapsibleInfo.addEventListener('transitionend', function handler() {
+                        if (aboutMeSection.classList.contains('expanded')) {
+                            collapsibleInfo.style.maxHeight = 'none';
+                        }
+                        collapsibleInfo.removeEventListener('transitionend', handler);
+                    }, { once: true });
+
+                } else {
+                    // Cuando se colapsa, establecemos el max-height a su valor actual antes de animarlo a 0
+                    collapsibleInfo.style.maxHeight = collapsibleInfo.scrollHeight + 'px';
+                    // Forzar el reflow
+                    void collapsibleInfo.offsetWidth;
+                    collapsibleInfo.style.maxHeight = '0px';
+                }
+            });
+
+
+            // --- Contact Form Specific Logic (Integrated from new component) ---
+            const RECIPIENT_EMAIL = architectData.contact.email; // Email fijo del destinatario
+
+            // Function to initialize contact form elements and listeners
+            function initializeContactFormLogic() {
+                // Ensure elements are queried within the #contact-tab scope
+                const contactForm = document.getElementById('contact-form-actual');
+                if (!contactForm) return; // Exit if form is not found (e.g., tab not rendered)
+
+                const senderNameInput = document.getElementById('sender-name');
+                const emailInput = document.getElementById('email-contact-form');
+                const tituloInput = document.getElementById('titulo');
+                const mensajeTextarea = document.getElementById('mensaje');
+                const submitButton = document.getElementById('submit-button-actual');
+                const submitSpinner = document.getElementById('submit-spinner-actual');
+                const feedbackMessage = document.getElementById('feedback-message-actual');
+
+                const allFormInputs = [senderNameInput, emailInput, tituloInput, mensajeTextarea];
+
+                // --- Auto-redimensionar textarea ---
+                const adjustTextareaHeight = () => {
+                    mensajeTextarea.style.height = 'auto';
+                    mensajeTextarea.style.height = mensajeTextarea.scrollHeight + 'px';
+                };
+                mensajeTextarea.removeEventListener('input', adjustTextareaHeight); // Prevent duplicate listeners
+                mensajeTextarea.addEventListener('input', adjustTextareaHeight);
+
+                // --- Funciones para guardar y cargar contenido del formulario en localStorage ---
+                function guardarContenidoFormulario() {
+                    localStorage.setItem('contactFormSenderName', senderNameInput.value.trim());
+                    localStorage.setItem('contactFormEmail', emailInput.value.trim());
+                    localStorage.setItem('contactFormTitulo', tituloInput.value.trim());
+                    localStorage.setItem('contactFormMensaje', mensajeTextarea.value.trim());
+                }
+
+                function cargarContenidoFormulario() {
+                    senderNameInput.value = localStorage.getItem('contactFormSenderName') || '';
+                    emailInput.value = localStorage.getItem('contactFormEmail') || '';
+                    tituloInput.value = localStorage.getItem('contactFormTitulo') || '';
+                    mensajeTextarea.value = localStorage.getItem('contactFormMensaje') || '';
+
+                    adjustTextareaHeight();
+
+                    allFormInputs.forEach(input => {
+                        if (input.value.trim() !== '') {
+                            input.style.setProperty('color', 'var(--text-primary)');
+                        } else {
+                            input.style.setProperty('color', 'var(--text-secondary)');
+                        }
+                    });
+                    updateSubmitButtonState();
+                }
+
+                // --- Envío de Mensaje por Email (Gmail) ---
+                function enviarMensajeEmail() {
+                    const nombre = senderNameInput.value.trim();
+                    const senderEmail = emailInput.value.trim();
+                    const titulo = tituloInput.value.trim();
+                    const mensaje = mensajeTextarea.value.trim();
+
+                    const fullMensaje = `Estimado Brayan,\n\nMi nombre es ${nombre} y mi correo electrónico es ${senderEmail}.\n\n${mensaje}\n\nAgradezco de antemano su atención.`;
+
+                    const mailtoLink = `https://mail.google.com/mail/?view=cm&fs=1&to=${RECIPIENT_EMAIL}&su=${encodeURIComponent(titulo)}&body=${encodeURIComponent(fullMensaje)}`;
+                    window.open(mailtoLink, '_blank');
+                }
+
+                // --- Validación de formulario del lado del cliente y actualizaciones de UI ---
+                const validateForm = () => {
+                    let isValid = true;
+                    feedbackMessage.classList.remove('visible', 'success', 'error');
+                    feedbackMessage.innerHTML = '';
+                    allFormInputs.forEach(input => input.classList.remove('error'));
+
+                    allFormInputs.forEach(input => {
+                        if (input.value.trim() === '') {
+                            input.classList.add('error');
+                            isValid = false;
+                        }
+                    });
+
+                    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+                    if (emailInput.value.trim() !== '' && !emailRegex.test(emailInput.value.trim())) {
+                        emailInput.classList.add('error');
+                        isValid = false;
+                        if (senderNameInput.value.trim() !== '' && tituloInput.value.trim() !== '' && mensajeTextarea.value.trim() !== '') {
+                            displayMessage('error', 'Por favor, introduzca un correo electrónico válido.');
+                        }
+                    }
+
+                    if (!isValid && feedbackMessage.innerHTML === '') {
+                        displayMessage('error', 'Por favor, complete todos los campos obligatorios.');
+                    }
+
+                    return isValid;
+                };
+
+                const displayMessage = (type, message) => {
+                    feedbackMessage.className = `feedback-message visible ${type}`;
+                    feedbackMessage.innerHTML = `<span class=\"material-icons\" translate="no">${type === 'success' ? 'check_circle' : 'error'}</span>${message}`;
+                };
+
+                const updateSubmitButtonState = () => {
+                    const isFormFilled = allFormInputs.every(input => input.value.trim() !== '');
+                    submitButton.disabled = !isFormFilled;
+                };
+
+                // --- Manejador de envío del formulario ---
+                contactForm.removeEventListener('submit', handleContactFormSubmit); // Prevent duplicate listeners
+                contactForm.addEventListener('submit', handleContactFormSubmit);
+
+                async function handleContactFormSubmit(e) {
+                    e.preventDefault();
+
+                    if (!validateForm()) {
+                        return;
+                    }
+
+                    submitButton.disabled = true;
+                    submitSpinner.style.display = 'block';
+                    feedbackMessage.classList.remove('visible', 'success', 'error');
+                    feedbackMessage.innerHTML = '';
+
+                    await new Promise(resolve => setTimeout(resolve, 500));
+
+                    guardarContenidoFormulario();
+                    enviarMensajeEmail();
+
+                    submitButton.disabled = false;
+                    submitSpinner.style.display = 'none';
+                    displayMessage('success', 'Mensaje pre-redactado. Por favor, complete el envío desde su cuenta de Gmail.');
+                    contactForm.reset();
+                    adjustTextareaHeight();
+                    allFormInputs.forEach(input => {
+                        input.classList.remove('error');
+                        input.style.setProperty('color', 'var(--text-secondary)');
+                    });
+                    updateSubmitButtonState();
+                }
+
+                // --- Retroalimentación de validación en tiempo real en los inputs ---
+                allFormInputs.forEach(input => {
+                    input.removeEventListener('input', handleContactInput); // Prevent duplicate listeners
+                    input.addEventListener('input', handleContactInput);
+
+                    input.removeEventListener('focus', handleContactInputFocus);
+                    input.addEventListener('focus', handleContactInputFocus);
+
+                    input.removeEventListener('blur', handleContactInputBlur);
+                    input.addEventListener('blur', handleContactInputBlur);
+                });
+
+                function handleContactInput() {
+                    this.classList.remove('error');
+                    if (feedbackMessage.classList.contains('visible') && feedbackMessage.classList.contains('error')) {
+                        feedbackMessage.classList.remove('visible', 'success', 'error');
+                        feedbackMessage.innerHTML = '';
+                    }
+                    updateSubmitButtonState();
+                }
+
+                function handleContactInputFocus() {
+                    this.style.setProperty('color', 'var(--text-primary)');
+                }
+
+                function handleContactInputBlur() {
+                    if (this.value.trim() === '') {
+                        this.style.setProperty('color', 'var(--text-secondary)');
+                    }
+                }
+
+                // Load content and update button state when the contact tab is *first* initialized
+                cargarContenidoFormulario();
+                updateSubmitButtonState();
+            }
+
+            // --- PREMIUM PDF Generation Logic (RE-ARCHITECTED) ---
+            function renderPdfContent() {
+                const page1Container = document.getElementById('pdf-page-1');
+                const page2Container = document.getElementById('pdf-page-2'); // Kept for safety, but cleared
+
+                if (!page1Container) return;
+                page2Container.innerHTML = ''; // Ensure page 2 is always empty
+
+                const mainBioTextHTML = document.querySelector('.experience-section .bio-text').innerHTML;
+                const philosophyTextHTML = document.querySelector('.philosophy-section .bio-text').innerHTML;
+                const innovationTextHTML = document.querySelector('.innovation-section .bio-text').innerHTML;
+
+                // --- PAGE 1 CONTENT (NEW TWO-COLUMN LAYOUT) ---
+                page1Container.innerHTML = `
+                    <div class="pdf-premium-cv">
+                        <aside class="pdf-sidebar">
+                            <section class="pdf-profile-intro">
+                                <img src="${architectData.profileImage}" alt="Profile Avatar" class="pdf-avatar">
+                                <h1>${architectData.name}</h1>
+                                <p>${architectData.title}</p>
+                            </section>
+
+                            <section class="pdf-sidebar-section">
+                                <h2><i class="material-icons" translate="no">person_pin</i>Contacto</h2>
+                                <div class="pdf-contact-list">
+                                    <div class="pdf-contact-item"><i class="material-icons" translate="no">mail</i> ${architectData.contact.email}</div>
+                                    <div class="pdf-contact-item"><i class="material-icons" translate="no">phone</i> ${architectData.contact.phone}</div>
+                                    <div class="pdf-contact-item"><i class="material-icons" translate="no">location_on</i> ${architectData.location}</div>
+                                </div>
+                            </section>
+
+                            <section class="pdf-sidebar-section">
+                                <h2><i class="material-icons" translate="no">construction</i>Habilidades Clave</h2>
+                                <div class="pdf-chips-grid">
+                                    ${architectData.skills.map(skill => `
+                                        <div class="pdf-chip">
+                                            <i class="material-icons" translate="no">${skill.icon}</i>
+                                            <span>${skill.name}</span>
+                                        </div>`).join('')}
+                                </div>
+                            </section>
+                            
+                            <section class="pdf-sidebar-section">
+                                <h2><i class="material-icons" translate="no">build_circle</i>Herramientas</h2>
+                                <div class="pdf-chips-grid">
+                                     ${architectData.tools.map(tool => `
+                                        <div class="pdf-chip">
+                                            <i class="material-icons" translate="no">${tool.icon}</i>
+                                            <span>${tool.name}</span>
+                                        </div>`).join('')}
+                                </div>
+                            </section>
+                            
+                             <section class="pdf-sidebar-section">
+                                <h2><i class="material-icons" translate="no">school</i>Educación</h2>
+                                <div class="pdf-education-list">
+                                    ${architectData.education.map(item => `
+                                        <div class="pdf-education-item">
+                                            <strong>${item.degree}</strong>
+                                            <span>${item.institution} | ${item.dates}</span>
+                                            <em>${item.honors || ''}</em>
+                                        </div>
+                                    `).join('')}
+                                </div>
+                            </section>
+                        </aside>
+                        <main class="pdf-main-content">
+                            <section class="pdf-main-section">
+                                <h2><i class="material-icons" translate="no">badge</i>Perfil Profesional</h2>
+                                <p class="pdf-bio">${mainBioTextHTML}</p>
+                            </section>
+                             <section class="pdf-main-section">
+                                <h2><i class="material-icons" translate="no">psychology</i>Filosofía y Enfoque</h2>
+                                <p class="pdf-bio">${philosophyTextHTML}</p>
+                            </section>
+                            <section class="pdf-main-section">
+                                <h2><i class="material-icons" translate="no">auto_awesome</i>Innovación</h2>
+                                <p class="pdf-bio">${innovationTextHTML}</p>
+                            </section>
+                            <section class="pdf-main-section">
+                                <h2><i class="material-icons" translate="no">work_history</i>Trayectoria Profesional</h2>
+                                <div class="pdf-timeline-section">
+                                     ${architectData.professionalExperience.map(item => `
+                                        <div class="pdf-timeline-item">
+                                            <div class="pdf-timeline-icon-wrapper">
+                                                <div class="pdf-timeline-icon">
+                                                    <i class="material-icons" translate="no">${item.icon}</i>
+                                                </div>
+                                            </div>
+                                            <div class="pdf-timeline-content">
+                                                <h3>${item.title}</h3>
+                                                <p>${item.date}</p>
+                                            </div>
+                                        </div>
+                                    `).join('')}
+                                </div>
+                            </section>
+                            <footer class="pdf-premium-footer">
+                                CV Brayan Prendas Vindas | 2026
+                            </footer>
+                        </main>
+                    </div>
+                `;
+            }
+
+            async function generateAndDownloadPDF(event) {
+                const callingButton = event.target.closest('button'); // Asegurarse de que es el botón
+                if (!callingButton) return;
+
+                const icon = callingButton.querySelector('.material-icons');
+                const textSpan = callingButton.querySelector('.button-text');
+                const spinner = callingButton.querySelector('.neumorphic-spinner');
+
+                // Guardar el icono y texto originales
+                const originalIconText = icon.dataset.defaultIcon;
+                const originalButtonText = textSpan.textContent;
+
+                // Mostrar estado de carga
+                callingButton.classList.add('loading'); // Añadir clase de carga
+                icon.style.display = 'none'; // Ocultar icono
+                textSpan.style.display = 'none'; // Ocultar texto
+                spinner.style.display = 'block'; // Mostrar spinner
+                callingButton.disabled = true; // Deshabilitar el botón
+
+                try {
+                    const { jsPDF } = window.jspdf;
+                    const pdf = new jsPDF({
+                        orientation: 'p',
+                        unit: 'mm',
+                        format: 'a4',
+                        putOnlyUsedFonts: true,
+                        compress: true
+                    });
+
+                    const pdfWidth = pdf.internal.pageSize.getWidth();
+                    const pdfHeight = pdf.internal.pageSize.getHeight();
+                    const canvasOptions = {
+                        scale: 4,
+                        useCORS: true,
+                        backgroundColor: null
+                    };
+
+                    const page1 = document.getElementById('pdf-page-1');
+                    const canvas1 = await html2canvas(page1, canvasOptions);
+                    const imgData1 = canvas1.toDataURL('image/png', 0.98);
+                    pdf.addImage(imgData1, 'PNG', 0, 0, pdfWidth, pdfHeight);
+
+                    const page2 = document.getElementById('pdf-page-2');
+                    if (page2 && page2.innerHTML.trim() !== '') {
+                        pdf.addPage();
+                        const canvas2 = await html2canvas(page2, canvasOptions);
+                        const imgData2 = canvas2.toDataURL('image/png', 0.98);
+                        pdf.addImage(imgData2, 'PNG', 0, 0, pdfWidth, pdfHeight);
+                    }
+
+                    pdf.save('Brayan Prendas, currículum profesional.pdf');
+                } catch (error) {
+                    console.error("Error al generar el PDF:", error);
+                    alert("Hubo un error al generar el PDF. Por favor, intente de nuevo. Detalles: " + error.message);
+                } finally {
+                    // Restaurar estado del botón
+                    callingButton.classList.remove('loading'); // Eliminar clase de carga
+                    icon.style.display = 'block'; // Mostrar icono
+                    textSpan.style.display = 'block'; // Mostrar texto
+                    spinner.style.display = 'none'; // Ocultar spinner
+                    callingButton.disabled = false; // Habilitar el botón
+                }
+            }
+
+
+            // --- Initial App Setup ---
+            // Iniciar renderizado con los datos simulados
+            renderAboutMe();
+
+            // Animación de entrada al cargar el DOM
+            setTimeout(() => {
+                aboutMeSection.classList.add('loaded');
+            }, 100);
+
+            // Initialize contact form logic only if contact tab is initially active
+            // Or ensure it's called when the tab is switched to
+            const activeTabButton = document.querySelector('.tab-btn.active');
+            if (activeTabButton && activeTabButton.dataset.targetTab === 'contact-tab') {
+                initializeContactFormLogic();
+            }
+
+            // Add listener for the new PDF download button in the Profile tab
+            const downloadCvButton = document.getElementById('download-cv-button');
+            if (downloadCvButton) {
+                downloadCvButton.addEventListener('click', (e) => {
+                    e.preventDefault();
+                    generateAndDownloadPDF(e); // Pass the event object
+                });
+            }
+        });
+    </script>
+
+</body>
+
+</html>
